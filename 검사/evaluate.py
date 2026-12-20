@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from engine import Engine, TOM, short
+from engine import Engine
 
 # (설명, 구역, 화방, 장해, 정답 원인 규칙, 오늘 값 변경)
 CASES = [

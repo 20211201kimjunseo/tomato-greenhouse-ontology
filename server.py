@@ -8,7 +8,6 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "검사"))     # 시나리오와 비교 실험을 화면에서도 쓴다
 import ask
-import evaluate
 import model
 from engine import Engine
 from reasoning import infer

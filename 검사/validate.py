@@ -1,6 +1,5 @@
 """온톨로지 검증: 근거 누락, 정의 안 된 용어, 추론기 모순 검출, 돌연변이 검사, 역량질문 답.
 결과를 검증_결과.md 에 쓴다."""
-import json
 import re
 import sys
 from pathlib import Path

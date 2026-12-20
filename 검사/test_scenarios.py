@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from engine import Engine, TOM, short
+from engine import Engine
 from reasoning import infer
 
 SCENARIOS = json.loads((Path(__file__).resolve().parent.parent / "scenarios" / "scenarios.json").read_text(encoding="utf-8"))
