@@ -1,95 +1,73 @@
-# 토마토 온실: 화방 중심 온톨로지 서비스
+# 토마토 온실 온톨로지 시스템
 
-예시 데이터(가상 농장)로 동작한다. 오늘 = 2026-12-17.
+응용시스템공학 학기 과제 (2026-2)
 
-## 실행
-`run.bat` 더블클릭, 또는
+완숙토마토 온실을 화방 단위로 표현한 온톨로지와 이를 사용하는 웹 서비스입니다.
 
-```powershell
+- 지금 온실 상태에서 어느 화방이 어떤 장해를 입을 수 있는지 알려 줍니다.
+- 장해가 생기면 그 화방의 개화일을 기준으로 과거 기록을 찾아 원인을 보여 줍니다.
+- LLM 답변에 나온 수치와 시기를 온톨로지 값과 비교하고 틀린 부분을 고칩니다.
+
+![관제 화면](docs/dashboard.jpg)
+
+## 실행 방법
+
+Python 3.11
+
+```
+pip install -r requirements.txt
 python server.py
 ```
-브라우저에서 http://127.0.0.1:8010
 
-필요한 것: Python 3.11, `pip install -r requirements.txt` (rdflib, owlrl). 질문에 LLM이 답하게 하려면 Ollama와 모델 `gemma4:26b-a4b-it-bf16`(약 51GB). 없으면 낱말 규칙으로 답한다.
+http://127.0.0.1:8010 에 접속합니다. Windows에서는 `run.bat`을 실행해도 됩니다.
 
-## 화면
-| 메뉴 | 내용 |
+물어보기 기능은 Ollama와 `gemma4:26b-a4b-it-bf16` 모델(약 51GB)이 필요합니다. 없으면 정해진 낱말로 찾은 답만 나옵니다.
+
+## 원인 추적
+
+10화방에 열매가 2개뿐인 상황입니다. 오늘 기온은 정상이지만 10화방이 꽃 피던 때의 기록에서 낮 고온 5일을 찾았습니다. 시나리오 메뉴의 S09에서 볼 수 있습니다.
+
+<img src="docs/cause.jpg" width="600" alt="원인 추적 화면">
+
+## 물어보기
+
+<img src="docs/chat.png" width="700" alt="물어보기 화면">
+
+## 폴더
+
+| 폴더, 파일 | 내용 |
 |---|---|
-| 종합 화면 | 온실 그림(낮/밤), 알림, 할 일, 계기판, 기온 그래프, 화방 일정 |
-| 장치 제어 | 환기창·차광막·난방기·CO₂ 공급기의 자동/수동, 움직이는 기준, 이유. 센서 값 넣기 |
-| 화방 생육 | 화방 목록, 증상 기록 → 원인 찾기, 수확 |
-| 환경 기록 | 최근 30일 그래프와 표 |
-| 물어보기 | LLM이 답하고, 온톨로지가 검사해 틀린 문장만 고친다 |
-| 시나리오 | 26가지 상황을 눌러서 실행하고 기대 결과 확인 |
-| 근거 / 검증 | 모든 기준값과 출처 / 검사 결과, 추론 실행, 역량질문 |
+| ontology | 온톨로지 (Turtle) |
+| rules | 판단 규칙 12개 (SPARQL Update) |
+| queries | 역량 질문 12개 (SPARQL) |
+| data | 예시 농장 기록 |
+| scenarios | 시험 상황 26개 |
+| 공개데이터 | 실제 농가 기록과 수확일 비교 |
+| 검사, 결과 | 검사 코드와 결과, 기준값 근거표 |
+| engine.py | 기록을 트리플로 바꾸고 규칙 실행 |
+| reasoning.py | OWL 2 RL 추론 |
+| model.py | LLM 답변 검사와 교정 |
+| server.py, web | 웹 서버와 화면 |
 
-## 처음 볼 시나리오
-- **S09** 10화방에 열매가 2개뿐 → 한 달 전 고온을 찾는다
-- **S03** 밤 기온 11℃ → 지금이 아니라 한 달 뒤 화방을 경고한다
-- **S13** 오늘이 더워도 지난 일의 원인으로 지목하지 않는다
-- **S22** 낮 31℃, 밤 9℃ → 환기창은 낮에만, 난방기는 밤에만 움직인다
+## 결과
 
-## 파일
-```
-run.bat, server.py      실행, 화면 서버
-engine.py               기록 → 트리플, 규칙 실행
-model.py                LLM 답을 온톨로지로 검사하고 고치기
-ask.py                  LLM이 없을 때의 답
-reasoning.py            OWL 추론
+| 항목 | 결과 |
+|---|---|
+| 시나리오 | 26개 모두 통과 |
+| 따로 계산한 값과 비교 | 845건 모두 일치 |
+| LLM 정답률 (마지막 평가, 질문 30개) | LLM만 33%, 온실 기록 제공 67%, 온톨로지 검사 후 90% |
+| 개화에서 수확까지 평균 일수 (농가 기록 31건, 화방 2,508개) | 실제 62.6일, 계산 61.6일 |
 
-ontology/    core(용어) axioms(OWL 공리) knowledge(기준·원인) devices(장치) evidence(출처) farm(농장)
-rules/       00~11 판단 규칙 (SPARQL), 번호 순서로 실행
-queries/     cq01~cq12 역량 질문 (SPARQL)
-data/        예시 농장의 하루 기록과 화방
-scenarios/   상황 26가지와 기대 결과
-web/         화면
-공개데이터/   국내 완숙토마토 농가 기록과 비교 → rda_결과.md
-검사/        검사 프로그램
-결과/        검사가 만든 결과와 근거표
-```
-처음 볼 파일: `ontology/knowledge.ttl` → `rules/` → `engine.py` → `model.py`
+검사는 `python 검사/test_scenarios.py`처럼 실행합니다.
 
-## 흐름
-```
-센서 값·작업 기록 → 트리플 → 규칙(SPARQL) → 판단 → 권고 → 장치 명령 → 화면
-                                  └→ OWL 추론기가 모순 검사
-질문 → LLM이 답을 씀 → 답의 내용을 온톨로지와 비교 → 틀린 문장만 고침 → 화면
-```
+## 한계
 
-## 다시 검사
-```powershell
-python 검사/test_scenarios.py
-```
-```powershell
-python 검사/test_independent.py
-```
-```powershell
-python 검사/check_modeling.py
-```
-```powershell
-python 검사/validate.py
-```
-```powershell
-python 검사/evaluate.py
-```
-LLM이 켜져 있을 때 (오래 걸림)
-```powershell
-python 검사/test_correction.py
-```
-```powershell
-python 검사/evaluate_model.py
-```
+- 원인 추적은 예시 데이터로만 확인했습니다. 공개된 농가 기록에는 장해 기록이 없었습니다.
+- 수확일은 평균은 비슷하지만 화방 하나씩 보면 평균 10일 정도 차이가 납니다.
+- 기준값은 재배 전문가의 확인을 받지 않았습니다.
 
-## 공개 데이터 적용
-농촌진흥청_스마트팜 현장 농가 데이터: https://www.data.go.kr/data/15108734/fileData.do
-개화일과 매일의 기온으로 계산한 수확일을 실제 농가 기록과 비교한다. 원본 zip(약 66MB)은 넣지 않았다. 받은 뒤:
-```powershell
-python 공개데이터/prepare_rda.py <받은 zip>
-```
-```powershell
-python 공개데이터/apply_rda.py
-```
-변환한 기록(rda_*.csv)은 들어 있으므로 두 번째 명령만 실행해도 된다 (약 15~30분). 저장된 결과로 보고서만 다시 쓰려면:
-```powershell
-python 공개데이터/apply_rda.py report
-```
+## 자료
+
+- 농가 기록: [농촌진흥청_스마트팜 현장 농가 데이터](https://www.data.go.kr/data/15108734/fileData.do)
+- 수확일 계산식: [구마모토현 농업연구성과정보 No.1076 (2024)](https://www.pref.kumamoto.jp/uploaded/attachment/252572.pdf)
+- 나머지 기준값의 출처는 `결과/근거표.md`에 있습니다.
