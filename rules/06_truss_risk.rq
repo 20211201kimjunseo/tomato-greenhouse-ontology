@@ -1,0 +1,29 @@
+# R06. 화방 위험: 원인 규칙의 시기에 있는 화방인데 지금 조건이 맞으면 미리 알린다
+INSERT { ?f a ?risk ; tom:concernsZone ?z ; tom:concernsTruss ?t ; tom:isTriggeredBy ?cause ; tom:hasReason ?why ; tom:hasOnsetNote ?later ; tom:hasBasis ?s1, ?s2 }
+WHERE {
+  ?cause a tom:CauseRule ; rdfs:label ?cname ; tom:isCauseOf ?symptom ; tom:occursDuring ?period ; tom:checksProperty ?prop ; tom:hasBasis ?s1 .
+  ?symptom tom:raisesFinding ?risk ; tom:hasOnsetNote ?later .
+  ?period tom:hasStartOffset ?from ; tom:hasEndOffset ?to ; tom:hasBasis ?s2 .
+  OPTIONAL { ?cause tom:hasLowerThreshold ?ge } OPTIONAL { ?cause tom:hasUpperThreshold ?le }
+    ?t a tom:Truss ; tom:isInZone ?z ; tom:hasDaysAfterFlowering ?after ; tom:hasNumber ?num .
+  FILTER(?after >= ?from && ?after <= ?to) FILTER NOT EXISTS { ?t tom:hasHarvestDay ?h }
+  ?o sosa:observedProperty ?prop ; sosa:hasFeatureOfInterest ?z ; sosa:hasSimpleResult ?v .
+  FILTER((BOUND(?ge) && ?v >= ?ge) || (BOUND(?le) && ?v <= ?le))
+  BIND(CONCAT(STR(?cname), " ", STR(?v)) AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?risk), "#"), "_", STR(?num))) AS ?f)
+} ;
+
+# 아직 안 핀 화방(분화기): 지금 조건의 결과는 한 달쯤 뒤에 나타난다
+INSERT { ?f a ?risk ; tom:concernsZone ?z ; tom:isTriggeredBy ?cause ; tom:hasReason ?why ; tom:hasOnsetNote ?later ; tom:hasBasis ?s1, ?s2 }
+WHERE {
+  ?cause a tom:CauseRule ; rdfs:label ?cname ; tom:isCauseOf ?symptom ; tom:occursDuring ?period ; tom:checksProperty ?prop ; tom:hasBasis ?s1 .
+  ?symptom tom:raisesFinding ?risk .
+  ?period tom:hasStartOffset ?from ; tom:hasEndOffset ?to ; tom:hasBasis ?s2 . FILTER(?to < 0)
+  OPTIONAL { ?cause tom:hasLowerThreshold ?ge } OPTIONAL { ?cause tom:hasUpperThreshold ?le }
+    ?o sosa:observedProperty ?prop ; sosa:hasSimpleResult ?v ; sosa:hasFeatureOfInterest ?z .
+  ?z a tom:Compartment .
+  FILTER((BOUND(?ge) && ?v >= ?ge) || (BOUND(?le) && ?v <= ?le))
+  BIND(CONCAT(STR(?cname), " ", STR(?v), ": 지금 분화 중인 화방에 영향") AS ?why)
+  BIND(CONCAT("약 ", STR(0 - ?to), "~", STR(0 - ?from), "일 뒤 피는 화방에서") AS ?later)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?risk), "#"), "_next")) AS ?f)
+}

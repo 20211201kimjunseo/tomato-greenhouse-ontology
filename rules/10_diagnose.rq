@@ -1,0 +1,43 @@
+# R10. 장해 원인 거꾸로 찾기: 그 화방이 민감했던 기간의 기록을 확인한다 (원인을 단정하지 않는다)
+
+# 일별 기록으로 확인할 수 있는 원인
+INSERT { ?check a tom:CauseCheck ; tom:answersReport ?rep ; tom:appliesRule ?cause ; tom:hasStatus ?status ;
+           tom:hasMatchedDays ?hit ; tom:hasRecordedDays ?n ; tom:hasFirstMatchDay ?first ; tom:hasLastMatchDay ?last ; tom:hasExtremeValue ?extreme }
+WHERE {
+  { SELECT ?rep ?cause
+      (COUNT(?r) AS ?n)
+      (SUM(IF(BOUND(?v), IF(IF(BOUND(?ge), ?v >= ?ge, ?v <= ?le), 1, 0), 0)) AS ?hit)
+      (MIN(IF(BOUND(?v), IF(IF(BOUND(?ge), ?v >= ?ge, ?v <= ?le), ?day, 99999), 99999)) AS ?first)
+      (MAX(IF(BOUND(?v), IF(IF(BOUND(?ge), ?v >= ?ge, ?v <= ?le), ?day, -1), -1)) AS ?last)
+      (IF(COUNT(?ge) > 0, MAX(?v), MIN(?v)) AS ?extreme)
+    WHERE {
+      ?rep a tom:SymptomReport ; tom:reportsSymptom ?symptom ; tom:isReportedOn ?t .
+      ?t tom:isInZone ?z ; tom:hasFloweringDay ?f .
+      OPTIONAL { ?t tom:hasHarvestDay ?h } BIND(COALESCE(?h, 999999) AS ?stop)   # 딴 뒤의 날은 원인이 될 수 없다
+      ?cause a tom:CauseRule ; tom:isCauseOf ?symptom ; tom:occursDuring ?period ; tom:checksProperty ?obs . ?prop tom:recordsObservable ?obs .
+      ?period tom:hasStartOffset ?from ; tom:hasEndOffset ?to .
+      OPTIONAL { ?cause tom:hasLowerThreshold ?ge } OPTIONAL { ?cause tom:hasUpperThreshold ?le }
+      OPTIONAL { ?r a tom:DayRecord ; tom:recordsZone ?z ; tom:hasDay ?day ; ?prop ?v . FILTER(?day >= ?f + ?from && ?day <= ?f + ?to && ?day < ?stop) }
+    } GROUP BY ?rep ?cause }
+  BIND(IF(?n = 0, tom:Unverifiable, IF(?hit > 0, tom:Confirmed, tom:NotFound)) AS ?status)
+  BIND(IRI(CONCAT(STR(?rep), "_", STRAFTER(STR(?cause), "#"))) AS ?check)
+} ;
+
+# 착과제 중복 처리는 작업 기록으로 확인
+INSERT { ?check a tom:CauseCheck ; tom:answersReport ?rep ; tom:appliesRule tom:C_hol_hormone ; tom:hasStatus ?status ; tom:hasRecordSummary ?text }
+WHERE {
+  ?rep a tom:SymptomReport ; tom:reportsSymptom tom:Hollow ; tom:isReportedOn ?t .
+  OPTIONAL { ?t tom:hasHormoneCount ?n }
+  BIND(IF(!BOUND(?n), tom:Unverifiable, IF(?n >= 2, tom:Confirmed, tom:NotFound)) AS ?status)
+  BIND(IF(BOUND(?n), CONCAT("착과제 처리 ", STR(?n), "회"), "작업 기록 없음") AS ?text)
+  BIND(IRI(CONCAT(STR(?rep), "_C_hol_hormone")) AS ?check)
+} ;
+
+# 측정값이 없어 확인할 수 없는 원인
+INSERT { ?check a tom:CauseCheck ; tom:answersReport ?rep ; tom:appliesRule ?cause ; tom:hasStatus tom:Unverifiable ; tom:hasRecordSummary ?text }
+WHERE {
+  ?rep a tom:SymptomReport ; tom:reportsSymptom ?symptom .
+  ?cause a tom:CauseRule ; tom:isCauseOf ?symptom ; rdfs:comment ?text .
+  FILTER NOT EXISTS { ?cause tom:checksProperty ?p } FILTER(?cause != tom:C_hol_hormone)
+  BIND(IRI(CONCAT(STR(?rep), "_", STRAFTER(STR(?cause), "#"))) AS ?check)
+}

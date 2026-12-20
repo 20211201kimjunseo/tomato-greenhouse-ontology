@@ -1,0 +1,1180 @@
+[
+ {
+  "id": "S01",
+  "group": "평소",
+  "title": "평소 아침",
+  "story": "12월 17일 아침, 두 구역 모두 센서 값이 평소와 같다. 오늘 무엇을 해야 하는가?",
+  "steps": [],
+  "expect": [
+   {
+    "check": "state",
+    "zone": "A",
+    "is": "NormalState"
+   },
+   {
+    "check": "state",
+    "zone": "B",
+    "is": "NormalState"
+   },
+   {
+    "check": "target",
+    "zone": "A",
+    "min": 25,
+    "max": 25
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "ToppingDue",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "LeafRemovalDue",
+    "truss": 6,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "B",
+    "type": "HarvestDue",
+    "truss": 1,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "B",
+    "type": "HarvestDue",
+    "truss": 2,
+    "present": false
+   },
+   {
+    "check": "stage",
+    "zone": "A",
+    "truss": 9,
+    "is": "Coloring"
+   },
+   {
+    "check": "stage",
+    "zone": "A",
+    "truss": 10,
+    "is": "Enlargement"
+   },
+   {
+    "check": "stage",
+    "zone": "A",
+    "truss": 12,
+    "is": "Flowering"
+   }
+  ],
+  "why": "A구역은 수확 종료 50일 전이라 적심, B구역 1화방은 익는 데 필요한 날이 차서 수확. 센서 값에 문제가 없어도 할 일은 화방의 '나이'에서 나온다.",
+  "concept": "SPARQL 규칙 / 화방 단위 모델"
+ },
+ {
+  "id": "S02",
+  "group": "환경",
+  "title": "한낮에 환기가 안 돼 31℃",
+  "story": "A구역 낮 기온이 31℃까지 올랐고 CO₂는 600ppm으로 떨어졌다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "dayTemp": 31,
+      "co2": 600
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "state",
+    "zone": "A",
+    "is": "RiskState"
+   },
+   {
+    "check": "state",
+    "zone": "B",
+    "is": "NormalState"
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "HeatStress",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "PoorFruitSetRisk",
+    "truss": 12,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "BlossomEndRotRisk",
+    "truss": 10,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "BlossomEndRotRisk",
+    "truss": 11,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "BlossomEndRotRisk",
+    "truss": 9,
+    "present": false
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "Ventilate",
+    "held": false
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "SupplyCO2",
+    "held": true
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "RoofVent",
+    "when": [
+     "낮"
+    ]
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "ShadeScreen",
+    "when": [
+     "낮"
+    ]
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "CO2Supplier",
+    "when": []
+   },
+   {
+    "check": "device",
+    "zone": "B",
+    "device": "RoofVent",
+    "when": []
+   }
+  ],
+  "why": "같은 31℃라도 화방마다 결과가 다르다. 꽃이 핀 12화방은 착과 불량, 커지는 10·11화방은 배꼽썩음. CO₂가 낮아도 환기를 먼저 해야 해서 CO₂ 공급은 보류.",
+  "concept": "온톨로지의 원인 규칙 + 화방 단계"
+ },
+ {
+  "id": "S03",
+  "group": "시간차",
+  "title": "밤 기온 11℃: 지금은 멀쩡해 보인다",
+  "story": "난방이 약해 A구역 밤 기온이 11℃였다. 눈에 보이는 이상은 없다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "nightTemp": 11
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "MalformedFruitRisk",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "NightTemperatureLow",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "ColdStress",
+    "truss": null,
+    "present": false
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "Heater",
+    "when": [
+     "밤"
+    ]
+   },
+   {
+    "check": "later",
+    "zone": "A",
+    "type": "MalformedFruitRisk",
+    "contains": "일 뒤 피는 화방"
+   }
+  ],
+  "why": "기형과는 꽃이 만들어지는 분화기(개화 35~25일 전)의 저온에서 생긴다. 그래서 '지금'이 아니라 '약 한 달 뒤에 피는 화방'에 대한 경고를 낸다.",
+  "concept": "시간차(lag): 원인 시기와 증상 시기를 분리"
+ },
+ {
+  "id": "S04",
+  "group": "환경",
+  "title": "밤 기온 9℃",
+  "story": "A구역 밤 기온이 9℃까지 떨어졌다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "nightTemp": 9
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "state",
+    "zone": "A",
+    "is": "RiskState"
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "ColdStress",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "PoorFruitSetRisk",
+    "truss": 12,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "MalformedFruitRisk",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "Heater",
+    "when": [
+     "밤"
+    ]
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "RoofVent",
+    "when": []
+   }
+  ],
+  "why": "10℃ 이하는 저온 장해이고, 지금 꽃이 핀 12화방에는 착과 불량 위험이 겹친다. 같은 착과 불량 위험이라도 원인이 추위라서 환기가 아니라 난방을 한다.",
+  "concept": "한 관측이 여러 판단으로 이어지는 그래프"
+ },
+ {
+  "id": "S05",
+  "group": "병해",
+  "title": "습한 밤 8시간",
+  "story": "A구역 밤 습도 92%, 18℃가 8시간 이어졌다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "nightRH": 92,
+      "nightTemp": 18,
+      "humidHours": 8
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "GrayMoldRisk",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "LeafMoldRisk",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "LateBlightRisk",
+    "truss": null,
+    "present": false
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "Ventilate",
+    "held": false
+   }
+  ],
+  "why": "잿빛·잎곰팡이병 조건은 맞지만 역병은 고습이 10시간 이상이어야 해서 아직 아니다.",
+  "concept": "조건(습도·온도·시간)을 개체로 표현"
+ },
+ {
+  "id": "S06",
+  "group": "병해",
+  "title": "습한 밤 11시간",
+  "story": "같은 습도가 11시간 이어졌다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "nightRH": 92,
+      "nightTemp": 18,
+      "humidHours": 11
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "LateBlightRisk",
+    "truss": null,
+    "present": true
+   }
+  ],
+  "why": "지속 시간이 10시간을 넘어 역병 조건이 성립한다. 시간 하나가 판단을 바꾼다.",
+  "concept": "한계값을 온톨로지에서 읽는 규칙"
+ },
+ {
+  "id": "S07",
+  "group": "양액",
+  "title": "배액 EC 3.8, 배액률 15%",
+  "story": "A구역 배액을 재 보니 EC가 3.8, 배액률이 15%였다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "drainEC": 3.8,
+      "drainRate": 15
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "DrainECOut",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "DrainRateOut",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "BlossomEndRotRisk",
+    "truss": 11,
+    "present": true
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "AdjustIrrigation",
+    "held": false
+   }
+  ],
+  "why": "뿌리 쪽에 양분이 쌓이고 물이 부족한 상태라 커지는 열매에 배꼽썩음 위험이 생긴다.",
+  "concept": "관측값 → 적정 범위 → 위험 → 작업"
+ },
+ {
+  "id": "S08",
+  "group": "한계",
+  "title": "센서가 끊겼다",
+  "story": "A구역 센서가 응답하지 않는다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "online": false
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "state",
+    "zone": "A",
+    "is": "UnknownState"
+   },
+   {
+    "check": "state",
+    "zone": "B",
+    "is": "NormalState"
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "SensorFault",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "HeatStress",
+    "truss": null,
+    "present": false
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "CheckSensor",
+    "held": false
+   }
+  ],
+  "why": "값이 없으면 '정상'이라고 하지 않고 '확인 불가'로 둔다. OWL의 열린 세계 가정(모르는 것은 거짓이 아니다)과 같은 태도다.",
+  "concept": "열린 세계 가정 / 판정 4종"
+ },
+ {
+  "id": "S09",
+  "group": "원인 추적",
+  "title": "10화방에 열매가 2개뿐",
+  "story": "농가가 10화방에 착과가 잘 안 된 것을 발견했다. 왜 그랬을까?",
+  "steps": [
+   {
+    "do": "report",
+    "zone": "A",
+    "truss": 10,
+    "symptom": "PoorSet"
+   }
+  ],
+  "expect": [
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 10,
+    "cause": "낮 고온",
+    "status": "기록에서 확인"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 10,
+    "cause": "밤 고온",
+    "status": "기록에서 확인"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 10,
+    "cause": "밤 저온",
+    "status": "기록에 없음"
+   }
+  ],
+  "why": "오늘 센서가 아니라 10화방이 꽃 피던 11월 21~28일 기록을 본다. 그때 낮 31℃, 밤 21℃인 날이 있었다.",
+  "concept": "시간차 + SPARQL 집계"
+ },
+ {
+  "id": "S10",
+  "group": "원인 추적",
+  "title": "10화방에 기형과",
+  "story": "같은 10화방에서 모양이 일그러진 열매가 나왔다.",
+  "steps": [
+   {
+    "do": "report",
+    "zone": "A",
+    "truss": 10,
+    "symptom": "Malformed"
+   }
+  ],
+  "expect": [
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 10,
+    "cause": "분화기 밤 저온",
+    "status": "기록에서 확인"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 10,
+    "cause": "과습",
+    "status": "확인 불가"
+   }
+  ],
+  "why": "원인은 두 달 전(10월 19~29일)의 밤 저온이다. 양분 과잉은 잴 값이 없어 '확인 불가'로 남긴다.",
+  "concept": "긴 시간차 / 모르는 것은 모른다고 표시"
+ },
+ {
+  "id": "S11",
+  "group": "원인 추적",
+  "title": "11화방 배꼽썩음",
+  "story": "11화방 열매 끝이 검게 썩었다.",
+  "steps": [
+   {
+    "do": "report",
+    "zone": "A",
+    "truss": 11,
+    "symptom": "BlossomEndRot"
+   }
+  ],
+  "expect": [
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 11,
+    "cause": "배액 EC",
+    "status": "기록에서 확인"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 11,
+    "cause": "배액률",
+    "status": "기록에서 확인"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 11,
+    "cause": "낮음",
+    "status": "기록에서 확인"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 11,
+    "cause": "칼슘 부족 자체",
+    "status": "확인 불가"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "A",
+    "truss": 11,
+    "cause": "고온",
+    "status": "기록에 없음"
+   }
+  ],
+  "why": "12월 9~12일에 배액 EC 상승과 배액률 저하가 있었다. 고온은 아니었다. 원인을 하나로 단정하지 않는다.",
+  "concept": "원인 후보를 여러 개 함께 제시"
+ },
+ {
+  "id": "S12",
+  "group": "원인 추적",
+  "title": "B구역 3화방 착과 불량: 기록에 원인이 없다",
+  "story": "B구역 3화방도 착과가 적다.",
+  "steps": [
+   {
+    "do": "report",
+    "zone": "B",
+    "truss": 3,
+    "symptom": "PoorSet"
+   }
+  ],
+  "expect": [
+   {
+    "check": "diagnosis",
+    "zone": "B",
+    "truss": 3,
+    "cause": "낮 고온",
+    "status": "기록에 없음"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "B",
+    "truss": 3,
+    "cause": "밤 고온",
+    "status": "기록에 없음"
+   },
+   {
+    "check": "diagnosis",
+    "zone": "B",
+    "truss": 3,
+    "cause": "밤 저온",
+    "status": "기록에 없음"
+   }
+  ],
+  "why": "해당 시기 기록에 이상이 없다. 억지로 원인을 지어내지 않는다. (수분 불량 등 기록에 없는 원인일 수 있다.)",
+  "concept": "근거 없는 답을 하지 않음"
+ },
+ {
+  "id": "S13",
+  "group": "원인 추적",
+  "title": "오늘이 더워도 지난 일의 원인은 아니다",
+  "story": "오늘 B구역이 31℃다. 그런데 3화방은 한 달 반 전에 꽃이 피었다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "B": {
+      "dayTemp": 31
+     }
+    }
+   },
+   {
+    "do": "report",
+    "zone": "B",
+    "truss": 3,
+    "symptom": "PoorSet"
+   }
+  ],
+  "expect": [
+   {
+    "check": "finding",
+    "zone": "B",
+    "type": "HeatStress",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "diagnosis",
+    "zone": "B",
+    "truss": 3,
+    "cause": "낮 고온",
+    "status": "기록에 없음"
+   }
+  ],
+  "why": "지금 값만 보는 방식이면 '더워서'라고 답한다. 화방의 개화 시기를 알면 오늘 더위는 상관없다는 것을 안다.",
+  "concept": "비교 실험의 핵심 사례"
+ },
+ {
+  "id": "S14",
+  "group": "수확·유통",
+  "title": "B구역 1화방 수확",
+  "story": "B구역 1화방을 담적색에서 땄다. 어디로 보내고, 어떤 환경에서 자란 열매인가?",
+  "steps": [
+   {
+    "do": "harvest",
+    "zone": "B",
+    "truss": 1,
+    "grade": "G_light_red"
+   }
+  ],
+  "expect": [
+   {
+    "check": "stage",
+    "zone": "B",
+    "truss": 1,
+    "is": "Harvested"
+   },
+   {
+    "check": "lot",
+    "zone": "B",
+    "truss": 1,
+    "market": "직거래"
+   },
+   {
+    "check": "finding",
+    "zone": "B",
+    "type": "HarvestDue",
+    "truss": 1,
+    "present": false
+   }
+  ],
+  "why": "로트가 화방에 연결되어 있어 구역·농장까지 거슬러 올라갈 수 있다(속성 연쇄 추론).",
+  "concept": "OWL 속성 연쇄 / 유통 확장 지점"
+ },
+ {
+  "id": "S15",
+  "group": "생육",
+  "title": "열흘이 지났다",
+  "story": "지금 값이 그대로 열흘 이어졌다.",
+  "steps": [
+   {
+    "do": "next",
+    "days": 10
+   }
+  ],
+  "expect": [
+   {
+    "check": "stage",
+    "zone": "A",
+    "truss": 7,
+    "is": "Harvestable"
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "HarvestDue",
+    "truss": 7,
+    "present": true
+   },
+   {
+    "check": "stage",
+    "zone": "A",
+    "truss": 9,
+    "is": "Coloring"
+   },
+   {
+    "check": "stage",
+    "zone": "A",
+    "truss": 12,
+    "is": "Enlargement"
+   }
+  ],
+  "why": "하루마다 기온 기록이 쌓이고 익음 진행률이 올라가서 단계가 저절로 바뀐다.",
+  "concept": "일별 기록 → 단계 추론"
+ },
+ {
+  "id": "S16",
+  "group": "생육",
+  "title": "새 화방이 피었다",
+  "story": "A구역 13화방 꽃이 절반쯤 피었다고 입력한다.",
+  "steps": [
+   {
+    "do": "flower",
+    "zone": "A"
+   }
+  ],
+  "expect": [
+   {
+    "check": "stage",
+    "zone": "A",
+    "truss": 13,
+    "is": "Flowering"
+   },
+   {
+    "check": "target",
+    "zone": "A",
+    "min": 25,
+    "max": 25
+   }
+  ],
+  "why": "사람이 주 1회 개화만 기록하면 그 뒤 단계·예상 수확일은 규칙이 계산한다.",
+  "concept": "개체(instance) 추가"
+ },
+ {
+  "id": "S17",
+  "group": "작업",
+  "title": "열매가 너무 많이 달렸다",
+  "story": "12화방에 7개가 달렸다. 적과하면 경고가 사라진다.",
+  "steps": [
+   {
+    "do": "fruit",
+    "zone": "A",
+    "truss": 12,
+    "count": 7
+   }
+  ],
+  "expect": [
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "ThinningDue",
+    "truss": 12,
+    "present": true
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "Thin",
+    "held": false
+   }
+  ],
+  "why": "화방당 열매 수 기준을 넘으면 적과 작업이 생긴다.",
+  "concept": "한계값 비교 규칙"
+ },
+ {
+  "id": "S18",
+  "group": "작업",
+  "title": "적심을 마쳤다",
+  "story": "A구역 적심을 끝냈다고 기록한다.",
+  "steps": [
+   {
+    "do": "done",
+    "action": "Top",
+    "zone": "A"
+   }
+  ],
+  "expect": [
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "ToppingDue",
+    "truss": null,
+    "present": false
+   }
+  ],
+  "why": "작업 기록이 들어오면 같은 권고를 다시 내지 않는다.",
+  "concept": "상태 갱신"
+ },
+ {
+  "id": "S19",
+  "group": "한계",
+  "title": "센서가 3일 끊긴 채 지났다",
+  "story": "A구역 센서가 꺼진 채 3일이 흘렀다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "online": false
+     }
+    }
+   },
+   {
+    "do": "next",
+    "days": 3
+   }
+  ],
+  "expect": [
+   {
+    "check": "state",
+    "zone": "A",
+    "is": "UnknownState"
+   },
+   {
+    "check": "gap",
+    "zone": "A",
+    "truss": 10,
+    "days": 3
+   }
+  ],
+  "why": "기록이 없는 날의 익음은 기준 속도(57일에 완숙)로 채운 추정이며, 며칠을 채웠는지 화면에 표시한다. 센서 값 자체를 지어내 기록하지는 않는다.",
+  "concept": "결측 처리"
+ },
+ {
+  "id": "S22",
+  "group": "장치 조절",
+  "title": "낮은 31℃, 밤은 9℃",
+  "story": "같은 날 낮에는 너무 덥고 밤에는 너무 추웠다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "dayTemp": 31,
+      "nightTemp": 9
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "RoofVent",
+    "when": [
+     "낮"
+    ]
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "ShadeScreen",
+    "when": [
+     "낮"
+    ]
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "Heater",
+    "when": [
+     "밤"
+    ]
+   }
+  ],
+  "why": "환기창은 낮에만, 난방기는 밤에만 움직인다. 어느 시간대의 명령인지는 '밤 기온은 밤의 값'이라는 지식에서 나온다.",
+  "concept": "관측 항목 → 시간대 → 장치 명령"
+ },
+ {
+  "id": "S23",
+  "group": "장치 조절",
+  "title": "습한 밤인데 낮에는 CO₂가 모자란다",
+  "story": "밤 습도 92%가 8시간 이어졌고, 낮 CO₂는 600ppm이다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "nightRH": 92,
+      "nightTemp": 18,
+      "humidHours": 8,
+      "co2": 600
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "RoofVent",
+    "when": [
+     "밤"
+    ]
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "CO2Supplier",
+    "when": [
+     "낮"
+    ]
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "SupplyCO2",
+    "held": false
+   }
+  ],
+  "why": "환기는 밤에 하고 CO₂는 낮에 주므로 서로 방해하지 않는다. 낮에 환기할 때만 CO₂ 공급을 보류한다(2번 시나리오와 비교).",
+  "concept": "조치끼리의 충돌을 시간대로 구분"
+ },
+ {
+  "id": "S24",
+  "group": "장치 조절",
+  "title": "환기창을 수동으로 바꿔 두었다",
+  "story": "수리 때문에 A구역 환기창을 수동으로 바꿨는데 31℃가 되었다.",
+  "steps": [
+   {
+    "do": "mode",
+    "device": "VentA",
+    "mode": "ManualMode"
+   },
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "dayTemp": 31
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "RoofVent",
+    "when": []
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "ShadeScreen",
+    "when": [
+     "낮"
+    ]
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "Ventilate",
+    "held": false
+   }
+  ],
+  "why": "수동 장치에는 자동 명령을 내리지 않는다. 대신 '환기' 권고는 남아서 사람이 할 일로 보인다.",
+  "concept": "사람의 결정을 우선"
+ },
+ {
+  "id": "S25",
+  "group": "장치 조절",
+  "title": "센서가 끊기면 장치도 멈춘다",
+  "story": "A구역이 31℃인 상태에서 센서가 끊겼다.",
+  "steps": [
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "dayTemp": 31
+     }
+    }
+   },
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "online": false
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "state",
+    "zone": "A",
+    "is": "UnknownState"
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "RoofVent",
+    "when": []
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "ShadeScreen",
+    "when": []
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "Heater",
+    "when": []
+   }
+  ],
+  "why": "값을 모르면서 장치를 움직이지 않는다. 화면에는 센서 점검이 맨 위에 뜬다.",
+  "concept": "모르는 것을 정상이나 이상으로 단정하지 않음"
+ },
+ {
+  "id": "S26",
+  "group": "장치 조절",
+  "title": "기준을 바꾸면 설정값도 바뀐다",
+  "story": "비대기 적온 하한을 26℃로 바꿔 본다(가정). 장치 설정은 건드리지 않는다.",
+  "steps": [
+   {
+    "do": "replace",
+    "subject": "R_enlarge",
+    "predicate": "hasMinValue",
+    "value": 26
+   },
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "dayTemp": 25.5
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "setting",
+    "zone": "A",
+    "device": "RoofVent",
+    "when": "낮",
+    "value": 26
+   },
+   {
+    "check": "setting",
+    "zone": "A",
+    "device": "Heater",
+    "when": "낮",
+    "value": 19
+   },
+   {
+    "check": "setting",
+    "zone": "A",
+    "device": "Heater",
+    "when": "밤",
+    "value": 13
+   },
+   {
+    "check": "device",
+    "zone": "A",
+    "device": "RoofVent",
+    "when": []
+   }
+  ],
+  "why": "설정값을 사람이 장치마다 넣지 않는다. 화방 단계와 적온 지식에서 계산하므로 지식 한 줄을 바꾸면 난방 시작 기온이 24℃에서 19℃로 따라 바뀐다.",
+  "concept": "지식에서 설정값을 계산"
+ },
+ {
+  "id": "S20",
+  "group": "확장",
+  "title": "새 병 지식을 트리플로만 추가",
+  "story": "코드와 규칙은 그대로 두고, 시험용 가상 병 조건 몇 줄을 지식에 더한다.",
+  "steps": [
+   {
+    "do": "ttl",
+    "text": "tom:TestMoldRisk a owl:Class ; rdfs:subClassOf tom:Risk ; rdfs:label \"시험용 병(가상) 위험\" ; tom:hasPriority 3 ; tom:recommendsAction tom:Scout .\ntom:TestRH a tom:Limit ; rdfs:label \"시험용 습도\" ; tom:hasLimitValue 75 ; tom:hasBasis tom:S_design .\ntom:D_test a tom:DiseaseCondition ; tom:raisesFinding tom:TestMoldRisk ; tom:usesHumidityLimit tom:TestRH ; tom:usesMinTempLimit tom:GrayMoldTempMin ; tom:usesMaxTempLimit tom:GrayMoldTempMax ; tom:usesDurationLimit tom:MoldHours ."
+   },
+   {
+    "do": "set",
+    "zones": {
+     "A": {
+      "nightRH": 80,
+      "nightTemp": 18,
+      "humidHours": 7
+     }
+    }
+   }
+  ],
+  "expect": [
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "TestMoldRisk",
+    "truss": null,
+    "present": true
+   },
+   {
+    "check": "finding",
+    "zone": "A",
+    "type": "GrayMoldRisk",
+    "truss": null,
+    "present": false
+   },
+   {
+    "check": "action",
+    "zone": "A",
+    "action": "Scout",
+    "held": false
+   }
+  ],
+  "why": "판단 규칙은 '병 조건'이라는 종류를 처리할 뿐이라, 새 병은 데이터(트리플)만 더하면 된다.",
+  "concept": "지식과 처리의 분리"
+ },
+ {
+  "id": "S21",
+  "group": "확장",
+  "title": "적온 기준이 겹치지 않으면",
+  "story": "비대기 적온 하한을 26℃로 바꿔 본다(가정). 개화(20~25℃)와 겹치지 않는다.",
+  "steps": [
+   {
+    "do": "replace",
+    "subject": "R_enlarge",
+    "predicate": "hasMinValue",
+    "value": 26
+   }
+  ],
+  "expect": [
+   {
+    "check": "target",
+    "zone": "A",
+    "min": 20,
+    "max": 25
+   }
+  ],
+  "why": "한 구역에 온도를 화방마다 다르게 줄 수 없다. 겹치지 않으면 되돌릴 수 없는 손실(낙화)이 나는 개화 화방을 먼저 지킨다.",
+  "concept": "설계 가정 + 지식만 바꿔 결과 변경"
+ }
+]

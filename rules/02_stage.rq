@@ -1,0 +1,11 @@
+# R02. 화방 단계: 개화 뒤 날짜로 개화 → 비대 → 착색, 익음 진행률이 1이면 수확할 때 (민감 시기와 같은 날짜 기준)
+INSERT { ?t tom:isAtStage ?stage }
+WHERE {
+  tom:SetDays tom:hasLimitValue ?set . tom:EnlargeDays tom:hasLimitValue ?enl .
+  ?t a tom:Truss ; tom:hasProgress ?p ; tom:hasDaysAfterFlowering ?after .
+  OPTIONAL { ?t tom:hasHarvestDay ?h }
+  BIND(IF(BOUND(?h), tom:Harvested,
+       IF(?p >= 1, tom:Harvestable,
+       IF(?after > ?enl, tom:Coloring,
+       IF(?after > ?set, tom:Enlargement, tom:Flowering)))) AS ?stage)
+}

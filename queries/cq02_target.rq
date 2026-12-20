@@ -1,0 +1,5 @@
+# CQ02. 각 구역의 목표 기온은 낮과 밤에 얼마이고 왜 그렇게 정했는가?
+SELECT ?zone ?min ?max ?why ?nightMin ?nightMax WHERE {
+  ?z a tom:Compartment ; rdfs:label ?zone ; tom:hasTargetMin ?min ; tom:hasTargetMax ?max ; tom:hasTargetReason ?why .
+  tom:R_night tom:hasMinValue ?nightMin ; tom:hasMaxValue ?nightMax .
+} ORDER BY ?zone

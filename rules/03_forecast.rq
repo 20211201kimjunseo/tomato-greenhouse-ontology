@@ -1,0 +1,19 @@
+# R03. 예상 수확일: 최근 7일 평균 기온이 이어진다고 볼 때
+INSERT { ?z tom:hasRecentMeanTemp ?mean }
+WHERE {
+  { SELECT ?z (AVG(?m) AS ?mean) WHERE {
+      tom:Today tom:hasDay ?today .
+      ?r a tom:DayRecord ; tom:recordsZone ?z ; tom:hasDay ?day ; tom:hasMeanTemp ?m . FILTER(?day >= ?today - 7)
+    } GROUP BY ?z }
+} ;
+INSERT { ?t tom:hasExpectedStartDay ?from ; tom:hasExpectedEndDay ?to }
+WHERE {
+  tom:Today tom:hasDay ?today .
+  tom:RipenSquare tom:hasLimitValue ?sq . tom:RipenLinear tom:hasLimitValue ?li . tom:RipenConstant tom:hasLimitValue ?co .     # 완숙 일수 = sq·m² + li·m + co
+  tom:RipenError tom:hasLimitValue ?half .     # 문헌의 예측 오차만큼 앞뒤로
+  ?t a tom:Truss ; tom:isInZone ?z ; tom:hasProgress ?p . ?z tom:hasRecentMeanTemp ?m .
+  FILTER(?p < 1) FILTER NOT EXISTS { ?t tom:hasHarvestDay ?h }
+  BIND(?sq * ?m * ?m + ?li * ?m + ?co AS ?d)
+  BIND(?today + ROUND((1 - ?p) * (?d - ?half)) AS ?from)
+  BIND(?today + ROUND((1 - ?p) * (?d + ?half)) AS ?to)
+}

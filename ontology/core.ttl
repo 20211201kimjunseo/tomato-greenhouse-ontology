@@ -1,0 +1,230 @@
+@prefix tom:  <http://example.org/tomato#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix cgo:  <https://www.tno.nl/agrifood/ontology/common-greenhouse-ontology#> .
+
+# 이름 규칙 (Ontology 101 6장)
+#   클래스: 단수 명사, UpperCamelCase         예) Truss, CauseRule
+#   속성  : 관계로 읽히는 lowerCamelCase       예) isInZone, hasNumber  (has~/is~/동사~)
+#   개체  : 접두어_이름, 모두 rdfs:label 을 가짐 예) C_set_hot
+#           R_범위  C_원인규칙  P_시기  G_익음단계  M_출하처  X_장해조건  D_병조건  S_출처
+
+<http://example.org/tomato> a owl:Ontology ;
+    owl:versionInfo "1.2" ;
+    rdfs:label "완숙토마토 화방 중심 온실 온톨로지"@ko ;
+    rdfs:comment "범위: 완숙토마토를 기르는 온실의 생산 관리. 환경은 구역 단위, 생육은 화방 단위로 표현하고 원인과 증상의 시간차를 화방 개화일 기준 기간으로 나타낸다. 판단에서 나온 조치는 장치 명령까지 잇는다(devices.ttl). 유통은 수확 로트까지만 다룬다. 답해야 할 질문은 queries/cq01~cq12."@ko .
+
+# ══ 농장과 작물 ═══════════════════════════════════
+tom:Farm        a owl:Class ; rdfs:label "농장"@ko ; rdfs:comment "온실을 소유해 운영하는 단위."@ko .
+tom:Greenhouse  a owl:Class ; rdfs:label "온실"@ko ; rdfs:comment "구역으로 나뉘는 재배 시설."@ko ; rdfs:seeAlso cgo:Greenhouse .
+tom:Compartment a owl:Class ; rdfs:label "구역"@ko ; rdfs:comment "센서 1세트가 대표하는 공간. 같은 공기를 쓴다."@ko ; rdfs:seeAlso cgo:Compartment .
+tom:CropCycle   a owl:Class ; rdfs:label "작기"@ko ; rdfs:comment "한 구역에 정식해 끝낼 때까지의 한 번의 재배."@ko .
+tom:Truss       a owl:Class ; rdfs:label "화방"@ko ; rdfs:comment "구역 안 모든 포기의 같은 순번 꽃송이를 한 묶음으로 본 것."@ko .
+tom:TrussStage  a owl:Class ; rdfs:label "화방 단계"@ko ; rdfs:comment "화방이 개화부터 수확까지 거치는 시기."@ko ;
+    rdfs:seeAlso <https://agroportal.eu/ontologies/PPD-SOL> .
+tom:ZoneState   a owl:Class ; rdfs:label "구역 판정"@ko ; rdfs:comment "구역의 지금 판정. 날마다 바뀌므로 클래스가 아니라 값으로 둔다."@ko .
+
+tom:Flowering   a tom:TrussStage ; rdfs:label "개화·착과"@ko ; tom:hasOrder 1 .
+tom:Enlargement a tom:TrussStage ; rdfs:label "과실비대"@ko ; tom:hasOrder 2 .
+tom:Coloring    a tom:TrussStage ; rdfs:label "착색"@ko ; tom:hasOrder 3 .
+tom:Harvestable a tom:TrussStage ; rdfs:label "수확기"@ko ; tom:hasOrder 4 .
+tom:Harvested   a tom:TrussStage ; rdfs:label "수확 끝"@ko ; tom:hasOrder 5 .
+
+tom:UnknownState a tom:ZoneState ; rdfs:label "확인 불가"@ko .
+tom:RiskState    a tom:ZoneState ; rdfs:label "위험"@ko .
+tom:CautionState a tom:ZoneState ; rdfs:label "주의"@ko .
+tom:NormalState  a tom:ZoneState ; rdfs:label "적정"@ko .
+
+# ══ 관측과 기록 (SOSA 재사용) ═════════════════════
+sosa:Sensor a owl:Class ; rdfs:label "센서"@ko .
+sosa:Observation a owl:Class ; rdfs:label "관측(지금 값)"@ko .
+sosa:ObservableProperty a owl:Class ; rdfs:label "관측 항목"@ko .
+sosa:madeBySensor a owl:ObjectProperty ; rdfs:label "관측한 센서"@ko .
+sosa:hasFeatureOfInterest a owl:ObjectProperty ; rdfs:label "관측 대상"@ko .
+sosa:observedProperty a owl:ObjectProperty ; rdfs:label "관측 항목 지정"@ko .
+sosa:hasSimpleResult a owl:DatatypeProperty ; rdfs:label "결과 값"@ko .
+tom:DayRecord a owl:Class ; rdfs:label "일별 환경 기록"@ko ; rdfs:comment "한 구역의 하루치 값 요약."@ko .
+tom:Clock a owl:Class ; rdfs:label "기준 시각"@ko ; rdfs:comment "판단의 기준이 되는 오늘."@ko .
+
+tom:DayTemp       a sosa:ObservableProperty ; rdfs:label "낮 기온(℃)"@ko ; rdfs:seeAlso cgo:Temperature .
+tom:NightTemp     a sosa:ObservableProperty ; rdfs:label "밤 기온(℃)"@ko .
+tom:DayHumidity   a sosa:ObservableProperty ; rdfs:label "낮 습도(%)"@ko ; rdfs:seeAlso cgo:RelativeHumidity .
+tom:NightHumidity a sosa:ObservableProperty ; rdfs:label "밤 습도(%)"@ko .
+tom:HumidHours    a sosa:ObservableProperty ; rdfs:label "밤 습도가 이어진 시간(h)"@ko .
+tom:CO2           a sosa:ObservableProperty ; rdfs:label "CO₂(ppm)"@ko ; rdfs:seeAlso cgo:CO2 .
+tom:Radiation     a sosa:ObservableProperty ; rdfs:label "일사량(W/m²)"@ko ; rdfs:comment "그날 가장 높았던 일사량. 맑은 날·빛 부족을 가르는 문헌 기준(광포화점)이 하루 최고값으로 정의되어 있어 같은 값으로 잰다."@ko .
+tom:FeedEC        a sosa:ObservableProperty ; rdfs:label "급액 EC(dS/m)"@ko ; rdfs:seeAlso cgo:ElectricalConductivity .
+tom:DrainEC       a sosa:ObservableProperty ; rdfs:label "배액 EC(dS/m)"@ko .
+tom:DrainPH       a sosa:ObservableProperty ; rdfs:label "배액 pH"@ko ; rdfs:seeAlso cgo:PH .
+tom:DrainRate     a sosa:ObservableProperty ; rdfs:label "배액률(%)"@ko .
+
+# ══ 판단과 작업 ═══════════════════════════════════
+tom:Finding         a owl:Class ; rdfs:label "판단 결과"@ko ; rdfs:comment "규칙이 지금 상태에서 끌어낸 사실 하나."@ko .
+tom:Deviation       a owl:Class ; rdfs:subClassOf tom:Finding ; rdfs:label "적정 범위 이탈"@ko ; rdfs:comment "권장 범위를 벗어난 상태."@ko .
+tom:Risk            a owl:Class ; rdfs:subClassOf tom:Finding ; rdfs:label "위험"@ko ; rdfs:comment "생육 장해나 병으로 이어질 수 있는 상태."@ko .
+tom:TemperatureRisk a owl:Class ; rdfs:subClassOf tom:Risk ; rdfs:label "온도 장해 위험"@ko ; rdfs:comment "고온·저온 자체가 작물에 해가 되는 위험."@ko .
+tom:FruitDisorderRisk a owl:Class ; rdfs:subClassOf tom:Risk ; rdfs:label "열매 장해 위험"@ko ; rdfs:comment "병원균 없이 환경·양분 때문에 생기는 열매 이상의 위험."@ko .
+tom:DiseaseRisk     a owl:Class ; rdfs:subClassOf tom:Risk ; rdfs:label "병 발생 위험"@ko ; rdfs:comment "병원균이 퍼지기 좋은 조건."@ko .
+tom:SensorFault     a owl:Class ; rdfs:subClassOf tom:Finding ; rdfs:label "센서 응답 없음"@ko ; rdfs:comment "값이 들어오지 않아 판단할 수 없음."@ko .
+tom:WorkDue         a owl:Class ; rdfs:subClassOf tom:Finding ; rdfs:label "할 작업"@ko ; rdfs:comment "생육 상태상 때가 된 작업."@ko .
+tom:Action          a owl:Class ; rdfs:label "작업"@ko ; rdfs:comment "사람이나 장치가 할 수 있는 조치."@ko .
+tom:Recommendation  a owl:Class ; rdfs:label "작업 권고"@ko ; rdfs:comment "어느 구역에 어떤 작업을 어떤 판단 때문에 권하는지(3자 이상 관계)."@ko .
+
+# ══ 판단 기준 ═════════════════════════════════════
+tom:Criterion a owl:Class ; rdfs:label "판단 기준"@ko ; rdfs:comment "근거를 달아야 하는, 판단에 쓰는 지식."@ko .
+tom:Range  a owl:Class ; rdfs:subClassOf tom:Criterion ; rdfs:label "적정 범위"@ko ; rdfs:comment "최솟값과 최댓값."@ko .
+tom:Limit  a owl:Class ; rdfs:subClassOf tom:Criterion ; rdfs:label "한계값"@ko ; rdfs:comment "값 하나짜리 기준."@ko .
+tom:CauseRule a owl:Class ; rdfs:subClassOf tom:Criterion ; rdfs:label "원인 후보 규칙"@ko ;
+    rdfs:comment "어느 시기(개화일 기준)에 어떤 조건이면 어떤 장해의 원인 후보가 되는가(3자 이상 관계)."@ko .
+tom:Period a owl:Class ; rdfs:subClassOf tom:Criterion ; rdfs:label "민감 시기"@ko ; rdfs:comment "개화일을 0으로 한 기간."@ko .
+tom:EnvironmentCondition a owl:Class ; rdfs:subClassOf tom:Criterion ; rdfs:label "환경 위험 조건"@ko ; rdfs:comment "지금 값만으로 위험을 판단하는 조건."@ko .
+tom:StressCondition  a owl:Class ; rdfs:subClassOf tom:EnvironmentCondition ; rdfs:label "장해 온도 조건"@ko ; rdfs:comment "한계 온도를 넘으면 장해가 생기는 조건."@ko .
+tom:DiseaseCondition a owl:Class ; rdfs:subClassOf tom:EnvironmentCondition ; rdfs:label "병 발생 조건"@ko ; rdfs:comment "습도·기온·지속 시간이 함께 맞아야 하는 조건."@ko .
+
+tom:Comparison a owl:Class ; rdfs:label "비교 방식"@ko ; rdfs:comment "기준값과 어느 쪽으로 비교하는가."@ko .
+tom:AtOrAbove a tom:Comparison ; rdfs:label "이상"@ko .
+tom:AtOrBelow a tom:Comparison ; rdfs:label "이하"@ko .
+
+tom:Source     a owl:Class ; rdfs:label "근거"@ko ; rdfs:comment "기준을 가져온 자료."@ko .
+tom:CheckLevel a owl:Class ; rdfs:label "확인 수준"@ko ; rdfs:comment "그 자료를 얼마나 직접 확인했는가."@ko .
+tom:ReadOriginal     a tom:CheckLevel ; rdfs:label "원문"@ko .
+tom:ReadReprint      a tom:CheckLevel ; rdfs:label "전재본"@ko .
+tom:SummaryOnly      a tom:CheckLevel ; rdfs:label "검색요약"@ko .
+tom:DesignAssumption a tom:CheckLevel ; rdfs:label "설계가정"@ko .
+tom:AppliedFromSource a tom:CheckLevel ; rdfs:label "문헌 적용"@ko ; rdfs:comment "값은 문헌에 있지만, 이 프로젝트에 맞게 옮기거나 두 문헌을 이어 정한 것. 어떻게 정했는지는 tom:hasRationale 에 적는다."@ko .
+
+# ══ 장해 원인 추적 ════════════════════════════════
+tom:Symptom       a owl:Class ; rdfs:label "장해 유형"@ko ; rdfs:comment "눈에 보이는 생육 이상의 종류."@ko .
+tom:SymptomReport a owl:Class ; rdfs:label "장해 발견 기록"@ko ; rdfs:comment "어느 화방에서 어떤 장해를 언제 보았는지."@ko .
+tom:CauseCheck    a owl:Class ; rdfs:label "원인 확인 결과"@ko ; rdfs:comment "발견 기록 하나와 원인 규칙 하나를 대조한 결과(3자 이상 관계)."@ko .
+tom:CheckStatus   a owl:Class ; rdfs:label "확인 상태"@ko ; rdfs:comment "원인 확인의 결론."@ko .
+tom:Confirmed     a tom:CheckStatus ; rdfs:label "기록에서 확인"@ko .
+tom:NotFound      a tom:CheckStatus ; rdfs:label "기록에 없음"@ko .
+tom:Unverifiable  a tom:CheckStatus ; rdfs:label "확인 불가"@ko .
+
+# ══ 수확·유통 ═════════════════════════════════════
+tom:HarvestLot    a owl:Class ; rdfs:label "수확 로트"@ko ; rdfs:comment "한 화방에서 한 번에 딴 묶음. 유통 단계(예: GS1 EPCIS 이벤트)를 여기에 연결한다."@ko .
+tom:RipenessGrade a owl:Class ; rdfs:label "익음 단계"@ko ; rdfs:comment "착색 정도에 따른 구분."@ko .
+tom:Market        a owl:Class ; rdfs:label "출하처"@ko ; rdfs:comment "로트를 보내는 곳의 종류."@ko .
+
+# ══ 관계 (사물 → 사물) ════════════════════════════
+tom:isPartOf a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "속한 온실"@ko ;
+    rdfs:domain tom:Compartment ; rdfs:range tom:Greenhouse ; owl:inverseOf tom:hasCompartment .
+tom:hasCompartment a owl:ObjectProperty ; rdfs:label "온실의 구역"@ko ; rdfs:domain tom:Greenhouse ; rdfs:range tom:Compartment .
+tom:isOwnedBy a owl:ObjectProperty ; rdfs:label "속한 농장"@ko ; rdfs:domain tom:Greenhouse ; rdfs:range tom:Farm .
+tom:monitors a owl:ObjectProperty ; rdfs:label "감시 대상"@ko ; rdfs:domain sosa:Sensor ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( tom:Compartment tom:Greenhouse ) ] .
+tom:isGrownIn a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "작기의 구역"@ko ; rdfs:domain tom:CropCycle ; rdfs:range tom:Compartment .
+tom:isInZone a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "화방의 구역"@ko ; rdfs:domain tom:Truss ; rdfs:range tom:Compartment .
+tom:isAtStage a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "현재 단계"@ko ; rdfs:domain tom:Truss ; rdfs:range tom:TrussStage .
+tom:hasState a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "구역의 지금 판정"@ko ; rdfs:domain tom:Compartment ; rdfs:range tom:ZoneState .
+tom:recordsZone a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "기록한 구역"@ko ; rdfs:domain tom:DayRecord ; rdfs:range tom:Compartment .
+tom:appliesToStage a owl:ObjectProperty ; rdfs:label "적용 화방 단계"@ko ; rdfs:domain tom:Range ; rdfs:range tom:TrussStage .
+tom:constrainsProperty a owl:ObjectProperty ; rdfs:label "적용 관측 항목"@ko ; rdfs:domain [ a owl:Class ; owl:unionOf ( tom:Range tom:Setpoint ) ] ; rdfs:range sosa:ObservableProperty .
+tom:checksProperty a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "확인할 관측 항목"@ko ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( tom:CauseRule tom:EnvironmentCondition ) ] ; rdfs:range sosa:ObservableProperty .
+tom:hasComparison a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "비교 방식 지정"@ko ; rdfs:domain tom:StressCondition ; rdfs:range tom:Comparison .
+tom:usesLimit a owl:ObjectProperty ; rdfs:label "한계값 지정"@ko ; rdfs:domain tom:StressCondition ; rdfs:range tom:Limit .
+tom:usesHumidityLimit a owl:ObjectProperty ; rdfs:label "습도 한계 지정"@ko ; rdfs:domain tom:DiseaseCondition ; rdfs:range tom:Limit .
+tom:usesMinTempLimit a owl:ObjectProperty ; rdfs:label "최저 기온 지정"@ko ; rdfs:domain tom:DiseaseCondition ; rdfs:range tom:Limit .
+tom:usesMaxTempLimit a owl:ObjectProperty ; rdfs:label "최고 기온 지정"@ko ; rdfs:domain tom:DiseaseCondition ; rdfs:range tom:Limit .
+tom:usesDurationLimit a owl:ObjectProperty ; rdfs:label "지속 시간 지정"@ko ; rdfs:domain tom:DiseaseCondition ; rdfs:range tom:Limit .
+# raisesFinding 의 값은 판단 '종류'(Finding 의 하위 클래스)다. 클래스를 값으로 쓰는 방식이라 치역을 적지 않는다.
+tom:raisesFinding a owl:ObjectProperty ; rdfs:label "내는 판단 종류"@ko ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( tom:Range tom:EnvironmentCondition tom:Symptom ) ] .
+tom:hasBasis a owl:ObjectProperty ; rdfs:label "근거"@ko ; rdfs:range tom:Source ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( tom:Criterion tom:Finding tom:Symptom tom:RipenessGrade ) ] .
+tom:hasTargetBasis a owl:ObjectProperty ; rdfs:label "목표 기온의 근거"@ko ; rdfs:domain tom:Compartment ; rdfs:range tom:Source .
+tom:hasRationale a owl:DatatypeProperty ; rdfs:label "정한 이유"@ko ; rdfs:range xsd:string ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( tom:Criterion tom:Symptom tom:RipenessGrade ) ] ;
+    rdfs:comment "문헌 값을 그대로 쓰지 않은 항목(문헌 적용·설계가정)이 왜 그 값인지."@ko .
+tom:hasCheckLevel a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "자료 확인 수준"@ko ; rdfs:domain tom:Source ; rdfs:range tom:CheckLevel .
+tom:concernsZone a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "대상 구역"@ko ; rdfs:domain tom:Finding ; rdfs:range tom:Compartment .
+tom:concernsTruss a owl:ObjectProperty ; rdfs:label "대상 화방"@ko ; rdfs:domain tom:Finding ; rdfs:range tom:Truss .
+tom:isTriggeredBy a owl:ObjectProperty ; rdfs:label "판단을 일으킨 원인 규칙"@ko ; rdfs:domain tom:Finding ; rdfs:range tom:CauseRule .
+tom:isForZone a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "권고 대상 구역"@ko ; rdfs:domain tom:Recommendation ; rdfs:range tom:Compartment .
+tom:suggestsAction a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "권하는 작업"@ko ; rdfs:domain tom:Recommendation ; rdfs:range tom:Action .
+tom:isBasedOn a owl:ObjectProperty ; rdfs:label "권고 이유가 된 판단"@ko ; rdfs:domain tom:Recommendation ; rdfs:range tom:Finding .
+tom:reportsSymptom a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "발견한 장해"@ko ; rdfs:domain tom:SymptomReport ; rdfs:range tom:Symptom .
+tom:isReportedOn a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "발견한 화방"@ko ; rdfs:domain tom:SymptomReport ; rdfs:range tom:Truss .
+tom:appearsAtStage a owl:ObjectProperty ; rdfs:label "증상이 보이는 단계"@ko ; rdfs:domain tom:Symptom ; rdfs:range tom:TrussStage .
+tom:isCauseOf a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "원인이 될 수 있는 장해"@ko ; rdfs:domain tom:CauseRule ; rdfs:range tom:Symptom .
+tom:occursDuring a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "원인 시기"@ko ; rdfs:domain tom:CauseRule ; rdfs:range tom:Period .
+tom:answersReport a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "확인한 발견 기록"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range tom:SymptomReport .
+tom:appliesRule a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "대조한 원인 규칙"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range tom:CauseRule .
+tom:hasStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "확인 결론"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range tom:CheckStatus .
+tom:isPickedFrom a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "딴 화방"@ko ; rdfs:domain tom:HarvestLot ; rdfs:range tom:Truss .
+tom:hasRipeness a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "딸 때 익음 단계"@ko ; rdfs:domain tom:HarvestLot ; rdfs:range tom:RipenessGrade .
+tom:isShippedTo a owl:ObjectProperty ; rdfs:label "알맞은 출하처"@ko ; rdfs:domain tom:RipenessGrade ; rdfs:range tom:Market .
+
+# 일별 기록의 열이 어느 관측 항목의 값인지 (속성에 대한 설명이므로 주석 속성)
+tom:recordsObservable a owl:AnnotationProperty ; rdfs:label "기록하는 관측 항목"@ko .
+tom:hasDayTemp       tom:recordsObservable tom:DayTemp .
+tom:hasNightTemp     tom:recordsObservable tom:NightTemp .
+tom:hasDayHumidity   tom:recordsObservable tom:DayHumidity .
+tom:hasNightHumidity tom:recordsObservable tom:NightHumidity .
+tom:hasRadiation     tom:recordsObservable tom:Radiation .
+tom:hasDrainEC       tom:recordsObservable tom:DrainEC .
+tom:hasDrainRate     tom:recordsObservable tom:DrainRate .
+
+tom:hasOrder a owl:AnnotationProperty ; rdfs:label "순서"@ko .
+tom:hasPriority a owl:AnnotationProperty ; rdfs:label "우선순위(작을수록 급함)"@ko .
+tom:recommendsAction a owl:AnnotationProperty ; rdfs:label "이 판단·원인에 권하는 작업"@ko .
+
+# ══ 값 (사물 → 숫자·글) ═══════════════════════════
+tom:hasNumber a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "화방 순번"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:integer .
+tom:hasFloweringDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "개화일"@ko ; rdfs:comment "절반쯤 핀 날(사람이 기록)."@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:integer .
+tom:hasHarvestDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "수확일"@ko ; rdfs:range xsd:integer ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( tom:Truss tom:HarvestLot ) ] .
+tom:hasFruitCount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "착과 수"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:integer .
+tom:hasHormoneCount a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "착과제 처리 횟수"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:integer .
+tom:hasLeavesRemoved a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "아래잎 제거함"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:boolean .
+tom:hasTransplantDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "정식일"@ko ; rdfs:domain tom:CropCycle ; rdfs:range xsd:integer .
+tom:hasEndDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "수확 종료 예정일"@ko ; rdfs:domain tom:CropCycle ; rdfs:range xsd:integer .
+tom:isTopped a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "적심함"@ko ; rdfs:domain tom:CropCycle ; rdfs:range xsd:boolean .
+tom:isOnline a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "센서 정상 동작"@ko ; rdfs:domain sosa:Sensor ; rdfs:range xsd:boolean .
+tom:isSuppressed a owl:DatatypeProperty ; rdfs:label "권고 보류됨"@ko ; rdfs:domain tom:Recommendation ; rdfs:range xsd:boolean .
+
+tom:hasProgress a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "익음 진행률(0~1)"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:decimal .
+tom:hasDaysAfterFlowering a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "개화 후 일수"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:decimal .
+tom:hasGapDays a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "진행률 계산에서 기록 없는 날"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:decimal .
+tom:hasExpectedStartDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "예상 수확 시작일"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:decimal .
+tom:hasExpectedEndDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "예상 수확 끝일"@ko ; rdfs:domain tom:Truss ; rdfs:range xsd:decimal .
+tom:hasRecentMeanTemp a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "최근 7일 평균 기온"@ko ; rdfs:domain tom:Compartment ; rdfs:range xsd:decimal .
+tom:hasTargetMin a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "낮 목표 기온 하한"@ko ; rdfs:domain tom:Compartment ; rdfs:range xsd:decimal .
+tom:hasTargetMax a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "낮 목표 기온 상한"@ko ; rdfs:domain tom:Compartment ; rdfs:range xsd:decimal .
+tom:hasTargetReason a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "목표를 정한 이유"@ko ; rdfs:domain tom:Compartment ; rdfs:range xsd:string .
+
+tom:hasDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "날짜 번호"@ko ; rdfs:range xsd:integer ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( tom:DayRecord tom:SymptomReport tom:Clock ) ] .
+tom:hasDayTemp a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기록: 낮 기온"@ko ; rdfs:domain tom:DayRecord ; rdfs:range xsd:decimal .
+tom:hasNightTemp a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기록: 밤 기온"@ko ; rdfs:domain tom:DayRecord ; rdfs:range xsd:decimal .
+tom:hasMeanTemp a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기록: 평균 기온"@ko ; rdfs:domain tom:DayRecord ; rdfs:range xsd:decimal .
+tom:hasDayHumidity a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기록: 낮 습도"@ko ; rdfs:domain tom:DayRecord ; rdfs:range xsd:decimal .
+tom:hasNightHumidity a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기록: 밤 습도"@ko ; rdfs:domain tom:DayRecord ; rdfs:range xsd:decimal .
+tom:hasRadiation a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기록: 일사량"@ko ; rdfs:domain tom:DayRecord ; rdfs:range xsd:decimal .
+tom:hasDrainEC a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기록: 배액 EC"@ko ; rdfs:domain tom:DayRecord ; rdfs:range xsd:decimal .
+tom:hasDrainRate a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기록: 배액률"@ko ; rdfs:domain tom:DayRecord ; rdfs:range xsd:decimal .
+
+tom:hasReason a owl:DatatypeProperty ; rdfs:label "판단·보류 이유"@ko ; rdfs:range xsd:string ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( tom:Finding tom:Recommendation ) ] .
+tom:hasOnsetNote a owl:DatatypeProperty ; rdfs:label "증상이 보이는 때(설명)"@ko ; rdfs:range xsd:string ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( tom:Symptom tom:Finding ) ] .
+tom:hasRecordSummary a owl:DatatypeProperty ; rdfs:label "확인한 기록 요약"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range xsd:string .
+tom:hasMatchedDays a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "조건에 해당한 일수"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range xsd:decimal .
+tom:hasRecordedDays a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "확인한 기록 일수"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range xsd:decimal .
+tom:hasFirstMatchDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "처음 해당한 날"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range xsd:decimal .
+tom:hasLastMatchDay a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "마지막 해당한 날"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range xsd:decimal .
+tom:hasExtremeValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "기간 중 가장 심한 값"@ko ; rdfs:domain tom:CauseCheck ; rdfs:range xsd:decimal .
+
+tom:hasLimitValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "한계값의 수치"@ko ; rdfs:domain tom:Limit ; rdfs:range xsd:decimal .
+tom:hasMinValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "최솟값"@ko ; rdfs:domain tom:Range ; rdfs:range xsd:decimal .
+tom:hasMaxValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "최댓값"@ko ; rdfs:domain tom:Range ; rdfs:range xsd:decimal .
+tom:hasLowerThreshold a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "이 값 이상이면 해당"@ko ; rdfs:domain tom:CauseRule ; rdfs:range xsd:decimal .
+tom:hasUpperThreshold a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "이 값 이하면 해당"@ko ; rdfs:domain tom:CauseRule ; rdfs:range xsd:decimal .
+tom:hasStartOffset a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "개화일 기준 시작(일)"@ko ; rdfs:domain tom:Period ; rdfs:range xsd:integer .
+tom:hasEndOffset a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "개화일 기준 끝(일)"@ko ; rdfs:domain tom:Period ; rdfs:range xsd:integer .
+tom:hasColorDescription a owl:DatatypeProperty ; rdfs:label "착색 비율 설명"@ko ; rdfs:domain tom:RipenessGrade ; rdfs:range xsd:string .
+tom:hasUrl a owl:DatatypeProperty ; rdfs:label "자료 주소"@ko ; rdfs:domain tom:Source ; rdfs:range xsd:string .

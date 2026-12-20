@@ -1,0 +1,16 @@
+# R01. 화방별 익음 진행률: 개화 뒤 하루하루의 평균 기온으로 누적 (기록 없는 날은 기준 일수로 채움)
+INSERT { ?t tom:hasProgress ?p ; tom:hasGapDays ?gap ; tom:hasDaysAfterFlowering ?after }
+WHERE {
+  { SELECT ?t ?span ?after ?ref (SUM(COALESCE(1.0 / (?sq * ?m * ?m + ?li * ?m + ?co), 0)) AS ?sum) (COUNT(?r) AS ?n)
+    WHERE {
+      tom:Today tom:hasDay ?today .
+      tom:RipenSquare tom:hasLimitValue ?sq . tom:RipenLinear tom:hasLimitValue ?li . tom:RipenConstant tom:hasLimitValue ?co .     # 완숙 일수 = sq·m² + li·m + co
+      tom:RefDays tom:hasLimitValue ?ref .
+      ?t a tom:Truss ; tom:isInZone ?z ; tom:hasFloweringDay ?f .
+      OPTIONAL { ?t tom:hasHarvestDay ?h }
+      BIND(COALESCE(?h, ?today) AS ?end) BIND(?end - ?f AS ?span) BIND(?today - ?f AS ?after)
+      OPTIONAL { ?r a tom:DayRecord ; tom:recordsZone ?z ; tom:hasDay ?day ; tom:hasMeanTemp ?m . FILTER(?day >= ?f && ?day < ?end) }
+    } GROUP BY ?t ?span ?after ?ref }
+  BIND(?span - ?n AS ?gap)
+  BIND(?sum + ?gap / ?ref AS ?p)
+}

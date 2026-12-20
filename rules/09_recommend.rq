@@ -1,0 +1,21 @@
+# R09. 작업 권고. 무엇을 할지는 온톨로지(tom:recommendsAction)가 정한다
+# 판단 종류에 딸린 작업
+INSERT { ?r a tom:Recommendation ; tom:isForZone ?z ; tom:suggestsAction ?a ; tom:isBasedOn ?f ; tom:hasDayPart ?part }
+WHERE {
+  ?f a ?c ; tom:concernsZone ?z . ?c tom:recommendsAction ?a .
+  OPTIONAL { ?f tom:hasDayPart ?part }
+  BIND(IRI(CONCAT(STR(tom:), "rec_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?a), "#"))) AS ?r)
+} ;
+# 원인에 딸린 작업 (같은 장해라도 원인이 다르면 할 일이 다르다). 시간대는 원인이 보는 관측 항목에서 온다
+INSERT { ?r a tom:Recommendation ; tom:isForZone ?z ; tom:suggestsAction ?a ; tom:isBasedOn ?f ; tom:hasDayPart ?part }
+WHERE {
+  ?f tom:isTriggeredBy ?cause ; tom:concernsZone ?z . ?cause tom:recommendsAction ?a ; tom:checksProperty ?prop .
+  OPTIONAL { ?prop tom:hasDayPart ?part }
+  BIND(IRI(CONCAT(STR(tom:), "rec_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?a), "#"))) AS ?r)
+} ;
+# 낮에 환기해야 하면 CO₂가 빠져나가므로 공급 보류 (밤 환기는 상관없다)
+INSERT { ?co2 tom:isSuppressed true ; tom:hasReason "환기를 먼저 해야 해서 보류" }
+WHERE {
+  ?co2 a tom:Recommendation ; tom:suggestsAction tom:SupplyCO2 ; tom:isForZone ?z .
+  ?vent a tom:Recommendation ; tom:suggestsAction tom:Ventilate ; tom:isForZone ?z ; tom:hasDayPart tom:DayTime .
+}

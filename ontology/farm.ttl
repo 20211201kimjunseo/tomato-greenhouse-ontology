@@ -1,0 +1,31 @@
+@prefix tom:  <http://example.org/tomato#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+
+# 예시 농장 (가상). 화방과 일별 기록은 data/*.csv 에서 읽는다.
+tom:Farm1 a tom:Farm ; rdfs:label "예시 토마토 농장" .
+tom:GH1 a tom:Greenhouse ; rdfs:label "1번 온실" ; tom:isOwnedBy tom:Farm1 .
+
+tom:A a tom:Compartment ; rdfs:label "A구역" ; tom:isPartOf tom:GH1 .
+tom:B a tom:Compartment ; rdfs:label "B구역" ; tom:isPartOf tom:GH1 .
+
+tom:CycleA a tom:CropCycle ; rdfs:label "A구역 완숙토마토 장기재배" ; tom:isGrownIn tom:A ;
+    tom:hasTransplantDay 29 ; tom:hasEndDay 188 .
+tom:CycleB a tom:CropCycle ; rdfs:label "B구역 완숙토마토" ; tom:isGrownIn tom:B ;
+    tom:hasTransplantDay 80 ; tom:hasEndDay 270 .
+
+tom:SensorA a sosa:Sensor ; rdfs:label "A구역 센서 묶음" ; tom:monitors tom:A .
+tom:SensorB a sosa:Sensor ; rdfs:label "B구역 센서 묶음" ; tom:monitors tom:B .
+tom:Pyranometer a sosa:Sensor ; rdfs:label "일사 센서" ; tom:monitors tom:GH1 .
+
+# A구역 장치
+tom:VentA a tom:RoofVent ; rdfs:label "A구역 환기창" ; tom:isInstalledIn tom:A ; tom:hasMode tom:AutoMode .
+tom:ScreenA a tom:ShadeScreen ; rdfs:label "A구역 차광막" ; tom:isInstalledIn tom:A ; tom:hasMode tom:AutoMode .
+tom:HeaterA a tom:Heater ; rdfs:label "A구역 난방기" ; tom:isInstalledIn tom:A ; tom:hasMode tom:AutoMode .
+tom:CO2UnitA a tom:CO2Supplier ; rdfs:label "A구역 CO₂ 공급기" ; tom:isInstalledIn tom:A ; tom:hasMode tom:AutoMode .
+
+# B구역 장치
+tom:VentB a tom:RoofVent ; rdfs:label "B구역 환기창" ; tom:isInstalledIn tom:B ; tom:hasMode tom:AutoMode .
+tom:ScreenB a tom:ShadeScreen ; rdfs:label "B구역 차광막" ; tom:isInstalledIn tom:B ; tom:hasMode tom:AutoMode .
+tom:HeaterB a tom:Heater ; rdfs:label "B구역 난방기" ; tom:isInstalledIn tom:B ; tom:hasMode tom:AutoMode .
+tom:CO2UnitB a tom:CO2Supplier ; rdfs:label "B구역 CO₂ 공급기" ; tom:isInstalledIn tom:B ; tom:hasMode tom:AutoMode .

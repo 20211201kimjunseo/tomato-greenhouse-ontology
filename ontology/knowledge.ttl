@@ -1,0 +1,249 @@
+@prefix tom:  <http://example.org/tomato#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# 완숙토마토 지식. 값을 바꾸려면 이 파일만 고친다. 모든 항목에 tom:hasBasis(근거)가 있다.
+
+# ══ 화방 단계별 낮 적온 ═══════════════════════════
+tom:R_flowering a tom:Range ; rdfs:label "개화·착과기 적온" ; tom:appliesToStage tom:Flowering ; tom:constrainsProperty tom:DayTemp ;
+    tom:hasMinValue 20 ; tom:hasMaxValue 25 ; tom:hasBasis tom:S_nongsaro .
+tom:R_enlarge a tom:Range ; rdfs:label "과실비대기 적온" ; tom:appliesToStage tom:Enlargement ; tom:constrainsProperty tom:DayTemp ;
+    tom:hasMinValue 25 ; tom:hasMaxValue 30 ; tom:hasBasis tom:S_nongsaro .
+tom:R_coloring a tom:Range ; rdfs:label "착색기 온도(생육적온 적용)" ; tom:appliesToStage tom:Coloring ; tom:constrainsProperty tom:DayTemp ;
+    tom:hasMinValue 17 ; tom:hasMaxValue 27 ; tom:hasBasis tom:S_nongsaro, tom:S_applied ;
+    tom:hasRationale "농사로는 개화적온(20~25)과 과실비대적온(25~30)만 단계별로 주고 착색기 적온은 따로 주지 않는다. 그래서 같은 표의 '생육적온 17~27℃'를 적용했다." .
+tom:R_harvestable a tom:Range ; rdfs:label "수확기 온도(생육적온 적용)" ; tom:appliesToStage tom:Harvestable ; tom:constrainsProperty tom:DayTemp ;
+    tom:hasMinValue 17 ; tom:hasMaxValue 27 ; tom:hasBasis tom:S_nongsaro, tom:S_applied ;
+    tom:hasRationale "수확기 적온도 농사로에 따로 없어 '생육적온 17~27℃'를 적용했다." .
+# 제주 지도자료: 밤 적온 17℃ 정도 / 밤 최저 12~13℃에서 고품질 완숙토마토는 2~3℃ 높게. 두 문단을 합쳐 범위로 삼은 것은 설계가정
+tom:R_night a tom:Range ; rdfs:label "밤 적온" ; tom:constrainsProperty tom:NightTemp ;
+    tom:hasMinValue 14 ; tom:hasMaxValue 17 ; tom:hasBasis tom:S_jeju, tom:S_applied ;
+    tom:hasRationale "제주 자료: 생육에 알맞은 밤 온도는 17℃ 정도(위쪽). 밤 최저는 12~13℃로 두되 고품질 완숙토마토는 2~3℃ 높이라고 해서 아래쪽을 14℃로 했다." .
+tom:Tolerance a tom:Limit ; rdfs:label "목표 기온 허용 오차(℃)" ; tom:hasLimitValue 1 ; tom:hasBasis tom:S_design ;
+    tom:hasRationale "문헌 값이 아니라 제어용 여유다. 목표에 딱 맞춰 판단하면 0.1℃만 달라도 장치가 켜졌다 꺼졌다를 반복하므로 1℃의 여유를 두었다. 실제 농가의 설정값으로 바꿀 항목." .
+
+# ══ CO₂·양액 ═════════════════════════════════════
+tom:R_co2_sunny a tom:Range ; tom:constrainsProperty tom:CO2 ; rdfs:label "맑은 날 CO₂" ; tom:hasMinValue 1000 ; tom:hasMaxValue 1500 ; tom:hasBasis tom:S_nongsaro .
+tom:R_co2_cloudy a tom:Range ; tom:constrainsProperty tom:CO2 ; rdfs:label "흐린 날 CO₂" ; tom:hasMinValue 500 ; tom:hasMaxValue 1000 ; tom:hasBasis tom:S_nongsaro .
+tom:SunnyRadiation a tom:Limit ; rdfs:label "맑은 날로 보는 일사량(광포화점)" ; tom:hasLimitValue 281 ; tom:hasBasis tom:S_light, tom:S_applied ;
+    tom:hasRationale "농사로는 맑은 날·흐린 날의 CO₂ 농도를 따로 주지만 맑은 날을 정의하지 않는다. 토마토 광포화점 281 W/m²(위승환 외 2021)를 넘은 날은 빛이 광합성을 제한하지 않으므로 맑은 날로 보고 높은 CO₂ 범위를 쓴다. 같은 논문도 일 최고광량이 281을 넘지 못한 날을 빛이 모자란 날로 셌다." .
+tom:CloudyRadiation a tom:Limit ; rdfs:label "CO₂를 주는 최소 일사량(광보상점)" ; tom:hasLimitValue 60 ; tom:hasBasis tom:S_light, tom:S_applied ;
+    tom:hasRationale "광보상점 60 W/m²(위승환 외 2021) 아래에서는 광합성이 호흡보다 작아 CO₂를 더 줘도 쓰이지 않는다. 농사로도 비 오는 날은 주지 않아도 된다고 한다." .
+tom:R_feedEC a tom:Range ; rdfs:label "생육 최성기 급액 EC" ; tom:hasMinValue 2.0 ; tom:hasMaxValue 2.5 ; tom:hasBasis tom:S_farmn .
+tom:R_drainEC a tom:Range ; rdfs:label "뿌리 주변 EC(배액으로 확인)" ; tom:hasMinValue 2.0 ; tom:hasMaxValue 3.0 ; tom:hasBasis tom:S_jeju, tom:S_applied ;
+    tom:hasRationale "제주 자료: 근권 EC는 보통 2.0~3.0 mS/cm로 관리하고 배액률로 조절한다. 근권 EC를 직접 재는 센서가 없어 배액 EC로 본다." .
+tom:R_drainPH a tom:Range ; rdfs:label "배지 pH(배액으로 확인)" ; tom:hasMinValue 6.0 ; tom:hasMaxValue 6.5 ; tom:hasBasis tom:S_jeju, tom:S_applied ;
+    tom:hasRationale "제주 자료: 배지경 양액재배는 pH 6.0~6.5가 좋다. 배지의 pH를 배액으로 확인한다." .
+tom:R_drainRate a tom:Range ; rdfs:label "배액률(암면 기준)" ; tom:hasMinValue 20 ; tom:hasMaxValue 30 ; tom:hasBasis tom:S_jeju .
+
+# ══ 온도·습도 한계 ════════════════════════════════
+tom:HeatLimit a tom:Limit ; rdfs:label "생육 장해 고온" ; tom:hasLimitValue 30 ; tom:hasBasis tom:S_nongsaro .
+tom:ColdLimit a tom:Limit ; rdfs:label "생육 장해 저온" ; tom:hasLimitValue 10 ; tom:hasBasis tom:S_nongsaro .
+tom:HotNightLimit a tom:Limit ; rdfs:label "낙화가 느는 밤 기온" ; tom:hasLimitValue 20 ; tom:hasBasis tom:S_jeju .
+tom:MalformNightLimit a tom:Limit ; rdfs:label "기형과가 느는 밤 기온" ; tom:hasLimitValue 12 ; tom:hasBasis tom:S_nongsaro, tom:S_jeju .
+tom:CrackRH a tom:Limit ; rdfs:label "열과가 우려되는 낮 습도" ; tom:hasLimitValue 70 ; tom:hasBasis tom:S_jeju .
+tom:GrayMoldRH a tom:Limit ; rdfs:label "잿빛곰팡이병 습도" ; tom:hasLimitValue 90 ; tom:hasBasis tom:S_vt .
+tom:GrayMoldTempMin a tom:Limit ; rdfs:label "잿빛곰팡이병 최저 기온" ; tom:hasLimitValue 17 ; tom:hasBasis tom:S_jeju .
+tom:GrayMoldTempMax a tom:Limit ; rdfs:label "잿빛곰팡이병 최고 기온" ; tom:hasLimitValue 24 ; tom:hasBasis tom:S_jeju .
+tom:LeafMoldRH a tom:Limit ; rdfs:label "잎곰팡이병 습도" ; tom:hasLimitValue 85 ; tom:hasBasis tom:S_vt .
+tom:LeafMoldTempMin a tom:Limit ; rdfs:label "잎곰팡이병 최저 기온" ; tom:hasLimitValue 18 ; tom:hasBasis tom:S_vt .
+tom:LeafMoldTempMax a tom:Limit ; rdfs:label "잎곰팡이병 최고 기온" ; tom:hasLimitValue 27 ; tom:hasBasis tom:S_vt .
+tom:MoldHours a tom:Limit ; rdfs:label "곰팡이병 위험으로 보는 지속 시간" ; tom:hasLimitValue 6 ; tom:hasBasis tom:S_umn, tom:S_applied ;
+    tom:hasRationale "잿빛곰팡이병은 잎이 5~8시간 젖어 있으면 포자가 발아한다(미네소타대). 그 안의 6시간을 썼다. 잎곰팡이병은 시간 자료를 찾지 못해 같은 값을 쓴다." .
+tom:BlightRH a tom:Limit ; rdfs:label "역병 습도" ; tom:hasLimitValue 90 ; tom:hasBasis tom:S_ucipm .
+tom:BlightTempMin a tom:Limit ; rdfs:label "역병 최저 기온" ; tom:hasLimitValue 15.6 ; tom:hasBasis tom:S_ucipm .
+tom:BlightTempMax a tom:Limit ; rdfs:label "역병 최고 기온" ; tom:hasLimitValue 25.6 ; tom:hasBasis tom:S_ucipm .
+tom:BlightHours a tom:Limit ; rdfs:label "역병 감염에 걸리는 시간" ; tom:hasLimitValue 10 ; tom:hasBasis tom:S_ucipm .
+tom:WhiteflyTemp a tom:Limit ; rdfs:label "담배가루이가 빨리 느는 기온" ; tom:hasLimitValue 28 ; tom:hasBasis tom:S_rda .
+
+# ══ 화방의 시간 ═══════════════════════════════════
+# 완숙까지 일수: 구마모토현 공식  일수 = 0.3292x² - 17.376x + 272.64  (x = 개화에서 완숙까지의 평균 기온)
+tom:RipenSquare a tom:Limit ; rdfs:label "완숙 일수 공식의 기온 제곱 계수" ; tom:hasLimitValue 0.3292 ; tom:hasBasis tom:S_kumamoto .
+tom:RipenLinear a tom:Limit ; rdfs:label "완숙 일수 공식의 기온 계수" ; tom:hasLimitValue -17.376 ; tom:hasBasis tom:S_kumamoto .
+tom:RipenConstant a tom:Limit ; rdfs:label "완숙 일수 공식의 상수" ; tom:hasLimitValue 272.64 ; tom:hasBasis tom:S_kumamoto .
+tom:RipenError a tom:Limit ; rdfs:label "완숙 일수 공식의 오차 일수" ; tom:hasLimitValue 4.4 ; tom:hasBasis tom:S_kumamoto, tom:S_applied ;
+    tom:hasRationale "문헌이 다른 온실에서 확인한 예측 오차(RMSE)가 4.4일이다. 예상 수확일을 하루로 말하지 않고 이만큼 앞뒤로 벌려 보이는 데 썼다." .
+tom:RefDays a tom:Limit ; rdfs:label "기록이 없는 날에 쓰는 완숙 일수" ; tom:hasLimitValue 57 ; tom:hasBasis tom:S_kumamoto, tom:S_applied ;
+    tom:hasRationale "기온 기록이 빠진 날을 채울 때 쓴다. 공식에 20℃(낮 25℃, 밤 15℃의 평균)를 넣으면 56.8일이다." .
+# 품질관리원 지침: 착과 3~5일, 30일 후 비대 거의 완성
+tom:SetDays a tom:Limit ; rdfs:label "착과까지 일수" ; tom:hasLimitValue 5 ; tom:hasBasis tom:S_naqs .
+tom:EnlargeDays a tom:Limit ; rdfs:label "비대가 끝나는 일수" ; tom:hasLimitValue 30 ; tom:hasBasis tom:S_naqs .
+
+# ══ 작업 기준 ═════════════════════════════════════
+tom:MaxFruit a tom:Limit ; rdfs:label "화방당 남길 최대 열매 수" ; tom:hasLimitValue 5 ; tom:hasBasis tom:S_jeju, tom:S_applied ;
+    tom:hasRationale "제주 자료는 보통 화방당 4~5개를 착과시킨다고 한다. 농사로는 보통 초세에서 3~4개를 남기되 봄·가을엔 늘리라고 한다. 4로 두면 봄·가을의 정상 화방까지 솎으라고 하게 되므로, 두 자료에서 보통이라고 한 수의 최대인 5를 넘을 때만 적과를 권한다." .
+tom:ToppingBefore a tom:Limit ; rdfs:label "적심 시점(수확 종료 며칠 전)" ; tom:hasLimitValue 50 ; tom:hasBasis tom:S_jeju .
+
+# ══ 판단 종류 ═════════════════════════════════════
+tom:HeatStress rdfs:subClassOf tom:TemperatureRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "고온 장해" ; rdfs:comment "기온이 생육 장해 한계 이상인 상태." ; tom:hasPriority 1 ; tom:recommendsAction tom:Ventilate, tom:Shade .
+tom:ColdStress rdfs:subClassOf tom:TemperatureRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "저온 장해" ; rdfs:comment "기온이 생육 장해 한계 이하인 상태." ; tom:hasPriority 1 ; tom:recommendsAction tom:Heat .
+tom:PoorFruitSetRisk rdfs:subClassOf tom:FruitDisorderRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "착과 불량 위험" ; rdfs:comment "개화·착과기 화방의 열매가 맺히지 않을 수 있는 상태." ; tom:hasPriority 2 ; tom:recommendsAction tom:Scout .
+tom:MalformedFruitRisk rdfs:subClassOf tom:FruitDisorderRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "기형과 위험" ; rdfs:comment "분화 중인 화방에서 기형 열매가 생길 수 있는 상태." ; tom:hasPriority 2 .
+tom:BlossomEndRotRisk rdfs:subClassOf tom:FruitDisorderRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "배꼽썩음 위험" ; rdfs:comment "비대 중인 열매의 꼭지 반대쪽이 썩을 수 있는 상태." ; tom:hasPriority 2 .
+tom:CrackingRisk rdfs:subClassOf tom:FruitDisorderRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "열과 위험" ; rdfs:comment "착색 중인 열매 껍질이 갈라질 수 있는 상태." ; tom:hasPriority 3 .
+tom:GrayMoldRisk rdfs:subClassOf tom:DiseaseRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "잿빛곰팡이병 위험" ; rdfs:comment "잿빛곰팡이병이 생기기 좋은 조건." ; tom:hasPriority 3 ; tom:recommendsAction tom:Ventilate, tom:Scout .
+tom:LeafMoldRisk rdfs:subClassOf tom:DiseaseRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "잎곰팡이병 위험" ; rdfs:comment "잎곰팡이병이 생기기 좋은 조건." ; tom:hasPriority 3 ; tom:recommendsAction tom:Ventilate, tom:Scout .
+tom:LateBlightRisk rdfs:subClassOf tom:DiseaseRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "역병 위험" ; rdfs:comment "역병이 생기기 좋은 조건." ; tom:hasPriority 2 ; tom:recommendsAction tom:Ventilate, tom:Heat, tom:Scout .
+
+tom:TemperatureHigh rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "목표보다 높음" ; rdfs:comment "낮 기온이 목표보다 허용 오차 넘게 높음." ; tom:hasPriority 4 ; tom:recommendsAction tom:Ventilate .
+tom:TemperatureLow rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "목표보다 낮음" ; rdfs:comment "낮 기온이 목표보다 허용 오차 넘게 낮음." ; tom:hasPriority 4 ; tom:recommendsAction tom:Heat .
+tom:NightTemperatureHigh rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "밤 기온이 높음" ; rdfs:comment "밤 기온이 밤 적온보다 허용 오차 넘게 높음." ; tom:hasPriority 4 ; tom:recommendsAction tom:Ventilate .
+tom:NightTemperatureLow rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "밤 기온이 낮음" ; rdfs:comment "밤 기온이 밤 적온보다 허용 오차 넘게 낮음." ; tom:hasPriority 4 ; tom:recommendsAction tom:Heat .
+tom:CO2Low rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "CO₂ 부족" ; rdfs:comment "빛이 있는데 CO₂ 농도가 기준보다 낮음." ; tom:hasPriority 5 ; tom:recommendsAction tom:SupplyCO2 .
+tom:FeedECOut rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "급액 EC 벗어남" ; rdfs:comment "주는 양액의 농도가 범위를 벗어남." ; tom:hasPriority 5 ; tom:recommendsAction tom:AdjustSolution .
+tom:DrainECOut rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "배액 EC 벗어남" ; rdfs:comment "빠져나온 양액의 농도가 범위를 벗어남." ; tom:hasPriority 4 ; tom:recommendsAction tom:AdjustIrrigation .
+tom:DrainPHOut rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "배액 pH 벗어남" ; rdfs:comment "빠져나온 양액의 산도가 범위를 벗어남." ; tom:hasPriority 5 ; tom:recommendsAction tom:AdjustSolution .
+tom:DrainRateOut rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "배액률 벗어남" ; rdfs:comment "준 양액 중 빠져나온 비율이 범위를 벗어남." ; tom:hasPriority 4 ; tom:recommendsAction tom:AdjustIrrigation .
+tom:WhiteflyWeather rdfs:subClassOf tom:Deviation ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "담배가루이 증식 조건" ; rdfs:comment "담배가루이가 빠르게 느는 기온." ; tom:hasPriority 6 ; tom:recommendsAction tom:Scout .
+
+tom:ToppingDue rdfs:subClassOf tom:WorkDue ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "적심할 때" ; rdfs:comment "줄기 끝을 잘라야 할 때." ; tom:hasPriority 7 ; tom:recommendsAction tom:Top .
+tom:HarvestDue rdfs:subClassOf tom:WorkDue ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "수확할 때" ; rdfs:comment "화방이 익어 따야 할 때." ; tom:hasPriority 7 ; tom:recommendsAction tom:Pick .
+tom:ThinningDue rdfs:subClassOf tom:WorkDue ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "적과할 것" ; rdfs:comment "열매가 상한보다 많아 솎아야 함." ; tom:hasPriority 8 ; tom:recommendsAction tom:Thin .
+tom:LeafRemovalDue rdfs:subClassOf tom:WorkDue ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "아래잎 제거" ; rdfs:comment "수확이 끝난 화방 아래 잎을 떼야 함." ; tom:hasPriority 9 ; tom:recommendsAction tom:RemoveLeaves .
+tom:SensorFault tom:hasPriority 1 ; tom:recommendsAction tom:CheckSensor .
+
+tom:Ventilate a tom:Action ; rdfs:label "환기" .
+tom:Shade a tom:Action ; rdfs:label "차광" .
+tom:Heat a tom:Action ; rdfs:label "난방" .
+tom:SupplyCO2 a tom:Action ; rdfs:label "CO₂ 공급" .
+tom:AdjustIrrigation a tom:Action ; rdfs:label "급액량 점검" .
+tom:AdjustSolution a tom:Action ; rdfs:label "배양액 농도·pH 조절" .
+tom:Scout a tom:Action ; rdfs:label "예찰(눈으로 확인)" .
+tom:CheckSensor a tom:Action ; rdfs:label "센서 점검" .
+tom:Top a tom:Action ; rdfs:label "적심" .
+tom:Pick a tom:Action ; rdfs:label "수확" .
+tom:Thin a tom:Action ; rdfs:label "적과" .
+tom:RemoveLeaves a tom:Action ; rdfs:label "적엽" .
+
+# ══ 장해와 원인 후보 (시간차) ═════════════════════
+# 시기는 화방 개화일 기준 일수. "원인 시기"와 "증상이 보이는 때"가 다르다.
+tom:P_differentiation a tom:Period ; rdfs:label "화방 분화기 (개화 35~25일 전)" ; tom:hasStartOffset -35 ; tom:hasEndOffset -25 ;
+    tom:hasBasis tom:S_jeju, tom:S_applied ;
+    tom:hasRationale "제주 자료: 제1화방 분화 후 약 30일에 첫 꽃이 핀다. 그래서 개화 30일 전을 가운데로 앞뒤 5일을 두었다. 앞뒤 5일은 '약'이라는 말의 폭으로 정한 것이다." .
+tom:P_flowering a tom:Period ; rdfs:label "개화·착과기 (개화 2일 전~5일 후)" ; tom:hasStartOffset -2 ; tom:hasEndOffset 5 ;
+    tom:hasBasis tom:S_naqs, tom:S_design ;
+    tom:hasRationale "끝(개화 5일 후)은 지침의 '수정 후 3~5일이면 착과'다. 시작(개화 2일 전)은 꽃이 피기 직전 꽃가루가 영그는 때도 온도 영향을 받는다고 보고 둔 여유로, 날짜 수는 문헌 값이 아니다." .
+tom:P_enlargement a tom:Period ; rdfs:label "과실비대기 (개화 6~30일 후)" ; tom:hasStartOffset 6 ; tom:hasEndOffset 30 ;
+    tom:hasBasis tom:S_naqs .
+tom:P_coloring a tom:Period ; rdfs:label "착색기 (개화 30일 후부터)" ; tom:hasStartOffset 31 ; tom:hasEndOffset 90 ;
+    tom:hasBasis tom:S_naqs .
+
+tom:PoorSet a tom:Symptom ; skos:altLabel "열매가 적게 달림", "열매가 안 달림", "꽃이 떨어짐" ; rdfs:label "착과 불량(열매가 적음)" ; tom:appearsAtStage tom:Flowering ; tom:hasOnsetNote "개화 후 3~5일 착과 때" ; tom:hasBasis tom:S_naqs .
+tom:Malformed a tom:Symptom ; skos:altLabel "열매 모양이 이상함", "열매가 일그러지거나 울퉁불퉁함" ; rdfs:label "기형과(난형·창문과)" ; tom:appearsAtStage tom:Enlargement ; tom:hasOnsetNote "열매가 커지면서 (분화기에서 약 1~2개월 뒤)" ; tom:hasBasis tom:S_jeju .
+tom:Hollow a tom:Symptom ; skos:altLabel "열매 속이 빔", "잘라 보면 안이 비어 있음" ; rdfs:label "공동과(속 빈 열매)" ; tom:appearsAtStage tom:Enlargement ; tom:hasOnsetNote "비대 후기" ; tom:hasBasis tom:S_jeju, tom:S_design ;
+    tom:hasRationale "언제 눈에 띄는지는 문헌에서 찾지 못했다. 농진청 매뉴얼의 증상은 과일에 각이 생기고 겉이 움푹 팬 모양이라, 열매가 어느 정도 커져야 드러나므로 비대 후기로 두었다." .
+tom:BlossomEndRot a tom:Symptom ; skos:altLabel "열매 아래쪽(배꼽)이 검게 변함", "열매 밑이 까맣게 썩음" ; rdfs:label "배꼽썩음" ; tom:appearsAtStage tom:Enlargement ; tom:hasOnsetNote "과실비대기" ; tom:hasBasis tom:S_jeju, tom:S_nongsaro ;
+    tom:hasRationale "농사로: '착과비대 이후 토양이 건조하면 과일의 비대 불량 및 배꼽썩음 발생이 많아진다.'" .
+tom:Cracking a tom:Symptom ; skos:altLabel "열매가 갈라짐", "열매가 터짐" ; rdfs:label "열과(갈라짐)" ; tom:appearsAtStage tom:Coloring ; tom:hasOnsetNote "착색기" ; tom:hasBasis tom:S_jeju, tom:S_nongsaro ;
+    tom:hasRationale "농사로: '수확기에 수분이 과다하면 열과가 발생', 고온·강한 광선에는 차광해 열과를 억제. 익어 가는 열매에서 생긴다고 보아 착색기로 두었다." .
+
+# 무엇을 할지는 장해가 아니라 원인이 정한다 (같은 착과 불량도 더위면 환기, 추위면 난방)
+# 착과 불량
+tom:C_set_hot a tom:CauseRule ; tom:recommendsAction tom:Ventilate ; rdfs:label "낮 고온" ; tom:isCauseOf tom:PoorSet ; tom:occursDuring tom:P_flowering ;
+    tom:checksProperty tom:DayTemp ; tom:hasLowerThreshold 30 ; tom:hasBasis tom:S_nongsaro, tom:S_applied ;
+    tom:hasRationale "농사로: 고온다습하면 열매달림이 불량하고, 생육장해 온도는 30℃ 이상. 착과 불량의 낮 기온 기준으로 그 30℃를 썼다." .
+tom:C_set_hotnight a tom:CauseRule ; tom:recommendsAction tom:Ventilate ; rdfs:label "밤 고온" ; tom:isCauseOf tom:PoorSet ; tom:occursDuring tom:P_flowering ;
+    tom:checksProperty tom:NightTemp ; tom:hasLowerThreshold 20 ; tom:hasBasis tom:S_jeju .
+tom:C_set_cold a tom:CauseRule ; tom:recommendsAction tom:Heat ; rdfs:label "밤 저온" ; tom:isCauseOf tom:PoorSet ; tom:occursDuring tom:P_flowering ;
+    tom:checksProperty tom:NightTemp ; tom:hasUpperThreshold 10 ; tom:hasBasis tom:S_nongsaro, tom:S_jeju, tom:S_applied ;
+    tom:hasRationale "농사로 생육장해 10℃ 이하, 제주 자료 '10℃ 이하에서는 생육이 나쁘다'. 착과 불량의 밤 기온 기준으로 썼다." .
+# 기형과
+tom:C_mal_cold a tom:CauseRule ; tom:recommendsAction tom:Heat ; rdfs:label "분화기 밤 저온" ; tom:isCauseOf tom:Malformed ; tom:occursDuring tom:P_differentiation ;
+    tom:checksProperty tom:NightTemp ; tom:hasUpperThreshold 12 ; tom:hasBasis tom:S_jeju, tom:S_nongsaro, tom:S_applied ;
+    tom:hasRationale "농사로: 모 기르기 때 밤 12℃ 이하이면 기형과가 는다. 제주: 화아분화 때 저온이 창문과의 원인. 모 기르기 때의 값을 각 화방의 분화기에 적용했다." .
+tom:C_mal_nutrient a tom:CauseRule ; rdfs:label "육묘·분화기 과습과 양분 과잉" ; tom:isCauseOf tom:Malformed ; tom:occursDuring tom:P_differentiation ;
+    tom:hasBasis tom:S_jeju ; rdfs:comment "이를 판단할 측정 기준이 없어 확인 불가로 둔다." .
+# 공동과
+tom:C_hol_night a tom:CauseRule ; tom:recommendsAction tom:Ventilate ; rdfs:label "밤 고온" ; tom:isCauseOf tom:Hollow ; tom:occursDuring tom:P_enlargement ;
+    tom:checksProperty tom:NightTemp ; tom:hasLowerThreshold 20 ; tom:hasBasis tom:S_jeju, tom:S_manual, tom:S_applied ;
+    tom:hasRationale "20℃는 제주 자료 그대로('밤 온도가 20℃ 이상이면 공동과'). 시기는 문헌에 없다. 농진청 매뉴얼은 공동과를 씨 둘레 젤리 부분이 덜 자란 것으로 설명하고, 낮 일조 부족·밤 고온과 착과 과다를 '동화양분 부족' 쪽 원인으로 든다. 낮에 덜 만들고 밤에 많이 쓰는 조건이 열매를 채우는 때에 문제가 되므로 과실비대기에 두었다. 꽃가루·종자 불량 쪽 원인(착과제)은 개화기에 둔다." .
+tom:C_hol_light a tom:CauseRule ; rdfs:label "일조 부족" ; tom:isCauseOf tom:Hollow ; tom:occursDuring tom:P_enlargement ;
+    tom:checksProperty tom:Radiation ; tom:hasUpperThreshold 280.9 ; tom:hasBasis tom:S_jeju, tom:S_manual, tom:S_light, tom:S_applied ;
+    tom:hasRationale "제주: 일조 부족이 공동과에 가장 큰 영향. 시기는 밤 고온과 같은 이유로 과실비대기. '부족'의 기준은 위승환 외(2021)처럼 하루 최고 일사가 광포화점 281 W/m²를 넘지 못한 날로 셌다." .
+tom:C_hol_hormone a tom:CauseRule ; rdfs:label "착과제 2회 이상 처리" ; tom:isCauseOf tom:Hollow ; tom:occursDuring tom:P_flowering ;
+    tom:hasBasis tom:S_jeju ; rdfs:comment "작업 기록(착과제 처리 횟수)으로 확인한다." .
+# 배꼽썩음
+tom:C_ber_hot a tom:CauseRule ; tom:recommendsAction tom:Ventilate ; rdfs:label "고온(칼슘 흡수 저해)" ; tom:isCauseOf tom:BlossomEndRot ; tom:occursDuring tom:P_enlargement ;
+    tom:checksProperty tom:DayTemp ; tom:hasLowerThreshold 30 ; tom:hasBasis tom:S_jeju, tom:S_nongsaro, tom:S_applied ;
+    tom:hasRationale "제주: 고지온·고온다습으로 열매가 급히 커지면 석회가 열매로 덜 가 배꼽썩음이 생긴다. 온도 값은 문헌에 없어 농사로의 생육장해 고온 30℃를 썼다." .
+tom:C_ber_ec a tom:CauseRule ; tom:recommendsAction tom:AdjustIrrigation ; rdfs:label "뿌리 주변 양분 과다(배액 EC 높음)" ; tom:isCauseOf tom:BlossomEndRot ; tom:occursDuring tom:P_enlargement ;
+    tom:checksProperty tom:DrainEC ; tom:hasLowerThreshold 3.1 ; tom:hasBasis tom:S_jeju, tom:S_applied ;
+    tom:hasRationale "제주 자료: 다비(질소·칼리 과다)가 석회 흡수를 막아 배꼽썩음이 생긴다. '과다'는 근권 EC 범위(2.0~3.0)를 넘은 것으로 보았다." .
+tom:C_ber_dry a tom:CauseRule ; tom:recommendsAction tom:AdjustIrrigation ; rdfs:label "건조(배액률 낮음)" ; tom:isCauseOf tom:BlossomEndRot ; tom:occursDuring tom:P_enlargement ;
+    tom:checksProperty tom:DrainRate ; tom:hasUpperThreshold 19.9 ; tom:hasBasis tom:S_jeju, tom:S_nongsaro, tom:S_applied ;
+    tom:hasRationale "제주·농사로: 건조하면 석회 흡수가 막혀 배꼽썩음이 생긴다. '건조'는 배액률이 권장 범위(20~30%) 아래로 내려간 것으로 보았다." .
+tom:C_ber_ca a tom:CauseRule ; rdfs:label "칼슘 부족 자체" ; tom:isCauseOf tom:BlossomEndRot ; tom:occursDuring tom:P_enlargement ;
+    tom:hasBasis tom:S_jeju ; rdfs:comment "식물체·배액의 칼슘 측정값이 없어 확인 불가." .
+# 열과
+tom:C_crk_rh a tom:CauseRule ; tom:recommendsAction tom:Ventilate ; rdfs:label "낮 다습" ; tom:isCauseOf tom:Cracking ; tom:occursDuring tom:P_coloring ;
+    tom:checksProperty tom:DayHumidity ; tom:hasLowerThreshold 70 ; tom:hasBasis tom:S_jeju .
+tom:C_crk_ec a tom:CauseRule ; tom:recommendsAction tom:AdjustIrrigation ; rdfs:label "고농도 양액(배액 EC 높음)" ; tom:isCauseOf tom:Cracking ; tom:occursDuring tom:P_coloring ;
+    tom:checksProperty tom:DrainEC ; tom:hasLowerThreshold 3.1 ; tom:hasBasis tom:S_jeju, tom:S_applied ;
+    tom:hasRationale "제주 자료: 당도를 높이려 고농도 양액을 주면 열과가 생긴다(당도용으로 근권 EC를 2.9~3.6까지 올린다고 함). 보통 범위(2.0~3.0)를 넘은 것을 고농도로 보았다." .
+
+# ══ 익음 단계와 출하처 ════════════════════════════
+tom:G_green a tom:RipenessGrade ; rdfs:label "녹숙기" ; tom:hasOrder 1 ; tom:hasColorDescription "전체 녹색" ; tom:isShippedTo tom:M_wholesale ; tom:hasBasis tom:S_jeju .
+tom:G_breaker a tom:RipenessGrade ; rdfs:label "변색기" ; tom:hasOrder 2 ; tom:hasColorDescription "10% 이하" ; tom:isShippedTo tom:M_wholesale ; tom:hasBasis tom:S_jeju .
+tom:G_turning a tom:RipenessGrade ; rdfs:label "최색기" ; tom:hasOrder 3 ; tom:hasColorDescription "10~30%" ; tom:isShippedTo tom:M_mart ; tom:hasBasis tom:S_jeju .
+tom:G_pink a tom:RipenessGrade ; rdfs:label "도색기" ; tom:hasOrder 4 ; tom:hasColorDescription "30~60%" ; tom:isShippedTo tom:M_mart ; tom:hasBasis tom:S_jeju .
+tom:G_light_red a tom:RipenessGrade ; rdfs:label "담적색기" ; tom:hasOrder 5 ; tom:hasColorDescription "60~90%" ; tom:isShippedTo tom:M_direct ; tom:hasBasis tom:S_jeju .
+tom:G_red a tom:RipenessGrade ; rdfs:label "완숙기" ; tom:hasOrder 6 ; tom:hasColorDescription "90% 이상" ; tom:isShippedTo tom:M_direct ; tom:hasBasis tom:S_jeju .
+tom:M_wholesale a tom:Market ; rdfs:label "도매시장" .
+tom:M_mart a tom:Market ; rdfs:label "대형마트" .
+tom:M_direct a tom:Market ; rdfs:label "직거래" .
+
+# ══ 연결: 장해 → 위험, 기록 항목 → 관측 항목 ═══════
+tom:HollowRisk rdfs:subClassOf tom:FruitDisorderRisk ; a <http://www.w3.org/2002/07/owl#Class> ; rdfs:label "공동과 위험" ; rdfs:comment "비대 중인 열매 속이 빌 수 있는 상태." ; tom:hasPriority 3 ; tom:recommendsAction tom:Scout .
+tom:PoorSet tom:raisesFinding tom:PoorFruitSetRisk .
+tom:Malformed tom:raisesFinding tom:MalformedFruitRisk .
+tom:Hollow tom:raisesFinding tom:HollowRisk .
+tom:BlossomEndRot tom:raisesFinding tom:BlossomEndRotRisk .
+tom:Cracking tom:raisesFinding tom:CrackingRisk .
+
+# ══ 환경 조건 (규칙은 하나, 조건은 여기 개체로 추가) ═══
+tom:X_heat a tom:StressCondition ; rdfs:label "낮 고온 장해 조건" ; tom:checksProperty tom:DayTemp ; tom:usesLimit tom:HeatLimit ; tom:hasComparison tom:AtOrAbove ; tom:raisesFinding tom:HeatStress .
+tom:X_coldDay a tom:StressCondition ; rdfs:label "낮 저온 장해 조건" ; tom:checksProperty tom:DayTemp ; tom:usesLimit tom:ColdLimit ; tom:hasComparison tom:AtOrBelow ; tom:raisesFinding tom:ColdStress .
+tom:X_coldNight a tom:StressCondition ; rdfs:label "밤 저온 장해 조건" ; tom:checksProperty tom:NightTemp ; tom:usesLimit tom:ColdLimit ; tom:hasComparison tom:AtOrBelow ; tom:raisesFinding tom:ColdStress .
+
+tom:D_gray a tom:DiseaseCondition ; rdfs:label "잿빛곰팡이병 발생 조건" ; tom:raisesFinding tom:GrayMoldRisk ; tom:usesHumidityLimit tom:GrayMoldRH ;
+    tom:usesMinTempLimit tom:GrayMoldTempMin ; tom:usesMaxTempLimit tom:GrayMoldTempMax ; tom:usesDurationLimit tom:MoldHours .
+tom:D_leaf a tom:DiseaseCondition ; rdfs:label "잎곰팡이병 발생 조건" ; tom:raisesFinding tom:LeafMoldRisk ; tom:usesHumidityLimit tom:LeafMoldRH ;
+    tom:usesMinTempLimit tom:LeafMoldTempMin ; tom:usesMaxTempLimit tom:LeafMoldTempMax ; tom:usesDurationLimit tom:MoldHours .
+tom:D_blight a tom:DiseaseCondition ; rdfs:label "역병 발생 조건" ; tom:raisesFinding tom:LateBlightRisk ; tom:usesHumidityLimit tom:BlightRH ;
+    tom:usesMinTempLimit tom:BlightTempMin ; tom:usesMaxTempLimit tom:BlightTempMax ; tom:usesDurationLimit tom:BlightHours .
+
+tom:R_feedEC tom:constrainsProperty tom:FeedEC ; tom:raisesFinding tom:FeedECOut .
+tom:R_drainEC tom:constrainsProperty tom:DrainEC ; tom:raisesFinding tom:DrainECOut .
+tom:R_drainPH tom:constrainsProperty tom:DrainPH ; tom:raisesFinding tom:DrainPHOut .
+tom:R_drainRate tom:constrainsProperty tom:DrainRate ; tom:raisesFinding tom:DrainRateOut .
+
+# ══ 기준을 부르는 쉬운 말 (질문·답변의 말과 잇기 위함) ═══
+tom:R_flowering skos:altLabel "꽃 필 때 낮 기온" .
+tom:R_enlarge skos:altLabel "열매가 커질 때 낮 기온" .
+tom:R_coloring skos:altLabel "색이 들 때 낮 기온" .
+tom:R_night skos:altLabel "밤에 알맞은 기온" .
+tom:R_co2_sunny skos:altLabel "해가 날 때 CO₂ 농도" .
+tom:R_co2_cloudy skos:altLabel "흐릴 때 CO₂ 농도" .
+tom:R_feedEC skos:altLabel "주는 양액의 농도" .
+tom:R_drainEC skos:altLabel "빠져나온 양액의 농도" .
+tom:R_drainPH skos:altLabel "빠져나온 양액의 산도" .
+tom:R_drainRate skos:altLabel "준 물 중 빠져나와야 하는 비율" .
+tom:HeatLimit skos:altLabel "너무 더워서 해가 되는 기온" .
+tom:ColdLimit skos:altLabel "너무 추워서 해가 되는 기온" .
+tom:HotNightLimit skos:altLabel "밤이 더워 꽃이 떨어지는 기온" .
+tom:MalformNightLimit skos:altLabel "밤이 추워 기형과가 생기는 기온" .
+tom:CrackRH skos:altLabel "열매가 갈라지기 쉬운 낮 습도" .
+tom:BlightHours skos:altLabel "역병에 걸리는 데 필요한 습한 시간" .
+tom:WhiteflyTemp skos:altLabel "담배가루이가 많아지는 기온" .
+tom:SetDays skos:altLabel "꽃 피고 열매가 맺히기까지 걸리는 날" .
+tom:EnlargeDays skos:altLabel "꽃 피고 열매가 다 커지기까지 걸리는 날" .
+tom:MaxFruit skos:altLabel "송이 하나에 남기는 열매 수" .
+tom:ToppingBefore skos:altLabel "줄기 끝을 자르는 때" .
+
+# 무엇인지 물었을 때 종류를 가려내는 다른 이름 (뜻풀이 검사용)
+tom:RipenessGrade skos:altLabel "익은 정도", "착색 단계", "숙도" .
+tom:TrussStage skos:altLabel "생육 단계" .
+tom:Symptom skos:altLabel "생리장해", "장해" .
+tom:Action skos:altLabel "조치" .
+tom:Device skos:altLabel "장치", "기계", "장비", "설비" .
+tom:DiseaseRisk skos:altLabel "병해", "병" .

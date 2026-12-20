@@ -1,0 +1,6 @@
+# CQ12. 장치는 몇 도(몇 ppm)에서 움직이도록 설정되는가?
+SELECT ?zone ?device ?property ?value WHERE {
+  ?s a tom:Setpoint ; tom:isSetpointOf ?d ; tom:constrainsProperty ?o ; tom:hasSetValue ?value .
+  ?d a ?kind ; tom:isInstalledIn ?z . ?kind rdfs:subClassOf tom:Device ; rdfs:label ?device .
+  ?z rdfs:label ?zone . ?o rdfs:label ?property .
+} ORDER BY ?zone ?device ?property

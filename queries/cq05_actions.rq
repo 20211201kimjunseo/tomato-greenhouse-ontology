@@ -1,0 +1,6 @@
+# CQ05. 지금 해야 할 작업은 무엇이고 무엇이 먼저인가?
+SELECT ?zone ?action (MIN(?p) AS ?priority) (SAMPLE(?why) AS ?held) WHERE {
+  ?r a tom:Recommendation ; tom:isForZone ?z ; tom:suggestsAction ?a ; tom:isBasedOn ?f .
+  ?z rdfs:label ?zone . ?a rdfs:label ?action . ?f a ?c . ?c tom:hasPriority ?p .
+  OPTIONAL { ?r tom:isSuppressed true ; tom:hasReason ?why }
+} GROUP BY ?zone ?action ORDER BY ?priority ?zone ?action

@@ -1,0 +1,17 @@
+# R00. 지난 판단 지우기 (기록·화방·수확·발견 기록은 남긴다)
+DELETE { ?f ?p ?o }
+WHERE  { ?c rdfs:subClassOf* tom:Finding . ?f a ?c ; ?p ?o . } ;
+DELETE { ?r ?p ?o }
+WHERE  { VALUES ?c { tom:Recommendation tom:CauseCheck } ?r a ?c ; ?p ?o . } ;
+DELETE { ?t tom:hasProgress ?a } WHERE { ?t tom:hasProgress ?a } ;
+DELETE { ?t tom:hasGapDays ?a } WHERE { ?t tom:hasGapDays ?a } ;
+DELETE { ?t tom:hasDaysAfterFlowering ?a } WHERE { ?t tom:hasDaysAfterFlowering ?a } ;
+DELETE { ?t tom:isAtStage ?a } WHERE { ?t tom:isAtStage ?a } ;
+DELETE { ?t tom:hasExpectedStartDay ?a } WHERE { ?t tom:hasExpectedStartDay ?a } ;
+DELETE { ?t tom:hasExpectedEndDay ?a } WHERE { ?t tom:hasExpectedEndDay ?a } ;
+DELETE { ?z tom:hasRecentMeanTemp ?a } WHERE { ?z tom:hasRecentMeanTemp ?a } ;
+DELETE { ?z tom:hasTargetMin ?a } WHERE { ?z tom:hasTargetMin ?a } ;
+DELETE { ?z tom:hasTargetMax ?a } WHERE { ?z tom:hasTargetMax ?a } ;
+DELETE { ?z tom:hasTargetReason ?a } WHERE { ?z tom:hasTargetReason ?a } ;
+DELETE { ?z tom:hasTargetBasis ?a } WHERE { ?z tom:hasTargetBasis ?a } ;
+DELETE { ?z tom:hasState ?s } WHERE { ?z tom:hasState ?s }

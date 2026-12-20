@@ -1,0 +1,9 @@
+# R08. 구역 판정: 확인 불가 > 위험 > 주의 > 적정 (할 작업은 판정에 넣지 않음)
+INSERT { ?z tom:hasState tom:UnknownState }
+WHERE  { ?s tom:monitors ?z ; tom:isOnline false . ?z a tom:Compartment . } ;
+INSERT { ?z tom:hasState tom:RiskState }
+WHERE  { ?f a ?c ; tom:concernsZone ?z . ?c rdfs:subClassOf+ tom:Risk . FILTER NOT EXISTS { ?z tom:hasState ?any } } ;
+INSERT { ?z tom:hasState tom:CautionState }
+WHERE  { ?f a ?c ; tom:concernsZone ?z . ?c rdfs:subClassOf+ tom:Deviation . FILTER NOT EXISTS { ?z tom:hasState ?any } } ;
+INSERT { ?z tom:hasState tom:NormalState }
+WHERE  { ?z a tom:Compartment . FILTER NOT EXISTS { ?z tom:hasState ?any } }

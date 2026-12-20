@@ -1,0 +1,77 @@
+@prefix tom:  <http://example.org/tomato#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+
+# OWL 추론(OWL 2 RL)으로 "적지 않은 사실"을 끌어내고, 규칙이 낸 판정을 검산하는 공리들.
+# 숫자 비교와 "~가 없으면"(닫힌 세계) 판단은 OWL로 표현할 수 없어서 rules/*.rq 가 맡는다.
+
+# ── 역관계 ─────────────────────────────────────
+tom:hasFinding a owl:ObjectProperty ; owl:inverseOf tom:concernsZone ; rdfs:label "구역의 판단 결과"@ko ;
+    rdfs:domain tom:Compartment ; rdfs:range tom:Finding .
+tom:hasTrussFinding a owl:ObjectProperty ; owl:inverseOf tom:concernsTruss ; rdfs:label "화방의 판단 결과"@ko ;
+    rdfs:domain tom:Truss ; rdfs:range tom:Finding .
+tom:hasTruss a owl:ObjectProperty ; owl:inverseOf tom:isInZone ; rdfs:label "구역의 화방"@ko ;
+    rdfs:domain tom:Compartment ; rdfs:range tom:Truss .
+
+# ── 속성 연쇄: 로트 → 화방 → 구역 → 온실 → 농장 (유통 확장용 이력) ──
+tom:isProducedInZone a owl:ObjectProperty ; rdfs:label "로트의 생산 구역"@ko ; rdfs:domain tom:HarvestLot ; rdfs:range tom:Compartment ;
+    owl:propertyChainAxiom ( tom:isPickedFrom tom:isInZone ) .
+tom:isProducedByFarm a owl:ObjectProperty ; rdfs:label "로트의 생산 농장"@ko ; rdfs:domain tom:HarvestLot ; rdfs:range tom:Farm ;
+    owl:propertyChainAxiom ( tom:isProducedInZone tom:isPartOf tom:isOwnedBy ) .
+
+# ── 정의된 클래스: 조건을 만족하면 추론기가 스스로 분류 ──
+tom:ZoneWithRisk a owl:Class ; rdfs:label "위험 판단이 있는 구역"@ko ; rdfs:comment "위험 판단이 하나라도 붙은 구역(추론으로 분류)."@ko ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+        tom:Compartment
+        [ a owl:Restriction ; owl:onProperty tom:hasFinding ; owl:someValuesFrom tom:Risk ] ) ] .
+tom:TrussAtRisk a owl:Class ; rdfs:label "위험이 걸린 화방"@ko ; rdfs:comment "위험 판단이 하나라도 붙은 화방(추론으로 분류)."@ko ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+        tom:Truss
+        [ a owl:Restriction ; owl:onProperty tom:hasTrussFinding ; owl:someValuesFrom tom:Risk ] ) ] .
+tom:DirectSaleLot a owl:Class ; rdfs:label "직거래에 알맞은 로트"@ko ; rdfs:comment "직거래에 보내는 익음 단계로 딴 로트(추론으로 분류)."@ko ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+        tom:HarvestLot
+        [ a owl:Restriction ; owl:onProperty tom:hasRipeness ; owl:someValuesFrom
+            [ a owl:Restriction ; owl:onProperty tom:isShippedTo ; owl:hasValue tom:M_direct ] ] ) ] .
+
+# ── 모순 검사 ──────────────────────────────────
+# 규칙(SPARQL)이 "적정·주의"라고 했는데 추론기가 위험 구역으로 분류하면 모순이 된다
+tom:ZoneWithRisk owl:disjointWith
+    [ a owl:Restriction ; owl:onProperty tom:hasState ; owl:hasValue tom:NormalState ] ,
+    [ a owl:Restriction ; owl:onProperty tom:hasState ; owl:hasValue tom:CautionState ] .
+
+# 수동 장치에는 자동 명령이 내려갈 수 없다
+tom:DeviceUnderCommand a owl:Class ; rdfs:label "명령을 받은 장치"@ko ; rdfs:comment "자동 명령이 하나라도 내려간 장치(추론으로 분류)."@ko ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+        tom:Device
+        [ a owl:Restriction ; owl:onProperty sosa:madeActuation ; owl:someValuesFrom sosa:Actuation ] ) ] ;
+    owl:disjointWith [ a owl:Restriction ; owl:onProperty tom:hasMode ; owl:hasValue tom:ManualMode ] .
+
+# 서로 겹칠 수 없는 것들
+[] a owl:AllDisjointClasses ; owl:members (
+    tom:Farm tom:Greenhouse tom:Compartment tom:CropCycle tom:Truss tom:HarvestLot sosa:Sensor
+    tom:Device sosa:Actuation tom:Setpoint tom:ControlMode tom:DayPart
+    tom:Finding tom:Recommendation tom:Action tom:Criterion tom:Source tom:Symptom tom:SymptomReport tom:CauseCheck
+    tom:RipenessGrade tom:Market tom:TrussStage tom:ZoneState tom:CheckStatus tom:CheckLevel tom:Comparison tom:DayRecord ) .
+[] a owl:AllDisjointClasses ; owl:members ( tom:RoofVent tom:ShadeScreen tom:Heater tom:CO2Supplier ) .
+[] a owl:AllDisjointClasses ; owl:members ( tom:Deviation tom:Risk tom:SensorFault tom:WorkDue ) .
+[] a owl:AllDisjointClasses ; owl:members ( tom:TemperatureRisk tom:FruitDisorderRisk tom:DiseaseRisk ) .
+[] a owl:AllDisjointClasses ; owl:members ( tom:Range tom:Limit tom:CauseRule tom:Period tom:EnvironmentCondition ) .
+
+# 값이 되는 개체들은 서로 다른 것이다
+[] a owl:AllDifferent ; owl:distinctMembers ( tom:Flowering tom:Enlargement tom:Coloring tom:Harvestable tom:Harvested ) .
+[] a owl:AllDifferent ; owl:distinctMembers ( tom:UnknownState tom:RiskState tom:CautionState tom:NormalState ) .
+[] a owl:AllDifferent ; owl:distinctMembers ( tom:Confirmed tom:NotFound tom:Unverifiable ) .
+[] a owl:AllDifferent ; owl:distinctMembers ( tom:A tom:B ) .
+[] a owl:AllDifferent ; owl:distinctMembers ( tom:ReadOriginal tom:ReadReprint tom:SummaryOnly tom:DesignAssumption tom:AppliedFromSource ) .
+
+# 사용하는 추론기(owlrl 7.6)는 AllDifferent 목록의 마지막 원소를 비교에서 빠뜨린다.
+# 표준으로는 위 선언이면 충분하지만, 모순을 놓치지 않도록 마지막 원소만 한 번 더 적는다.
+tom:Harvested    owl:differentFrom tom:Flowering, tom:Enlargement, tom:Coloring, tom:Harvestable .
+tom:NormalState  owl:differentFrom tom:UnknownState, tom:RiskState, tom:CautionState .
+tom:Unverifiable owl:differentFrom tom:Confirmed, tom:NotFound .
+tom:B            owl:differentFrom tom:A .
+tom:AppliedFromSource owl:differentFrom tom:ReadOriginal, tom:ReadReprint, tom:SummaryOnly, tom:DesignAssumption .
+tom:ManualMode   owl:differentFrom tom:AutoMode .
+tom:NightTime    owl:differentFrom tom:DayTime .

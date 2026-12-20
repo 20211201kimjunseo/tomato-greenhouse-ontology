@@ -1,0 +1,13 @@
+# CQ08. 각 로트가 자라는 동안 고온·저온·양액 이상인 날이 며칠이었나?
+SELECT ?zone ?truss
+  (SUM(IF(?hot >= ?heat, 1, 0)) AS ?hotDays)
+  (SUM(IF(?night <= ?cold, 1, 0)) AS ?coldNights)
+  (SUM(IF(?ec > ?ecmax, 1, 0)) AS ?highECDays)
+  (COUNT(?r) AS ?recorded)
+WHERE {
+  tom:HeatLimit tom:hasLimitValue ?heat . tom:R_drainEC tom:hasMaxValue ?ecmax . tom:MalformNightLimit tom:hasLimitValue ?cold .
+  ?l a tom:HarvestLot ; tom:isPickedFrom ?t ; tom:hasHarvestDay ?end .
+  ?t tom:hasNumber ?truss ; tom:isInZone ?z ; tom:hasFloweringDay ?from . ?z rdfs:label ?zone .
+  ?r a tom:DayRecord ; tom:recordsZone ?z ; tom:hasDay ?day ; tom:hasDayTemp ?hot ; tom:hasNightTemp ?night ; tom:hasDrainEC ?ec .
+  FILTER(?day >= ?from && ?day < ?end)
+} GROUP BY ?zone ?truss ORDER BY ?zone ?truss

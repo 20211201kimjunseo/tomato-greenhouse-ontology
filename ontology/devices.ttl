@@ -1,0 +1,48 @@
+@prefix tom:  <http://example.org/tomato#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+
+# 장치 조절. 흐름: 판단(Finding) → 작업 권고(Recommendation) → 장치 명령(sosa:Actuation)
+# 장치를 새로 들이면 '종류'에 어떤 작업을 하는지(tom:performsAction)만 적으면 된다. 규칙은 그대로다.
+
+sosa:Actuator a owl:Class ; rdfs:label "작동기"@ko .
+sosa:Actuation a owl:Class ; rdfs:label "장치 명령"@ko .
+sosa:madeByActuator a owl:ObjectProperty ; rdfs:label "명령을 받은 장치"@ko ; owl:inverseOf sosa:madeActuation .
+sosa:madeActuation a owl:ObjectProperty ; rdfs:label "장치가 받은 명령"@ko .
+
+tom:Device a owl:Class ; rdfs:subClassOf sosa:Actuator ; rdfs:label "환경 조절 장치"@ko ; rdfs:comment "구역의 환경을 바꾸는 설비."@ko .
+tom:RoofVent    a owl:Class ; rdfs:subClassOf tom:Device ; rdfs:label "환기창"@ko ; rdfs:comment "열어서 더운 공기와 습기를 내보내는 장치."@ko ; tom:performsAction tom:Ventilate .
+tom:ShadeScreen a owl:Class ; rdfs:subClassOf tom:Device ; rdfs:label "차광막"@ko ; rdfs:comment "펴서 햇빛을 가리는 장치."@ko ; tom:performsAction tom:Shade .
+tom:Heater      a owl:Class ; rdfs:subClassOf tom:Device ; rdfs:label "난방기"@ko ; rdfs:comment "기온을 올리는 장치."@ko ; tom:performsAction tom:Heat .
+tom:CO2Supplier a owl:Class ; rdfs:subClassOf tom:Device ; rdfs:label "CO₂ 공급기"@ko ; rdfs:comment "CO₂ 농도를 올리는 장치."@ko ; tom:performsAction tom:SupplyCO2 .
+
+tom:ControlMode a owl:Class ; rdfs:label "운전 방식"@ko ; rdfs:comment "장치를 규칙이 움직이는가, 사람이 움직이는가."@ko .
+tom:AutoMode   a tom:ControlMode ; rdfs:label "자동"@ko .
+tom:ManualMode a tom:ControlMode ; rdfs:label "수동"@ko .
+
+tom:DayPart a owl:Class ; rdfs:label "시간대"@ko ; rdfs:comment "목표와 장치 명령이 달라지는 하루의 구분."@ko .
+tom:DayTime   a tom:DayPart ; rdfs:label "낮"@ko .
+tom:NightTime a tom:DayPart ; rdfs:label "밤"@ko .
+
+tom:Setpoint a owl:Class ; rdfs:label "장치 설정값"@ko ; rdfs:comment "장치가 움직이기 시작하는 값. 사람이 넣지 않고 목표 기온과 기준에서 계산한다."@ko .
+
+tom:performsAction a owl:AnnotationProperty ; rdfs:label "이 종류의 장치가 하는 작업"@ko .
+tom:isInstalledIn a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "설치된 구역"@ko ; rdfs:domain tom:Device ; rdfs:range tom:Compartment .
+tom:hasMode a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "지금 운전 방식"@ko ; rdfs:domain tom:Device ; rdfs:range tom:ControlMode .
+tom:isSwitchedOn a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "수동으로 켜 둠"@ko ; rdfs:domain tom:Device ; rdfs:range xsd:boolean .
+tom:isOrderedBy a owl:ObjectProperty ; rdfs:label "명령의 이유가 된 권고"@ko ; rdfs:domain sosa:Actuation ; rdfs:range tom:Recommendation .
+tom:isSetpointOf a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "설정값의 장치"@ko ; rdfs:domain tom:Setpoint ; rdfs:range tom:Device .
+tom:hasSetValue a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "설정한 수치"@ko ; rdfs:domain tom:Setpoint ; rdfs:range xsd:decimal .
+tom:hasDayPart a owl:ObjectProperty ; rdfs:label "해당 시간대"@ko ; rdfs:range tom:DayPart ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( sosa:ObservableProperty tom:Finding tom:Recommendation sosa:Actuation ) ] .
+
+# 어느 관측 항목이 언제의 값인가. 장치 명령의 시간대는 여기서 나온다
+tom:DayTemp       tom:hasDayPart tom:DayTime .
+tom:DayHumidity   tom:hasDayPart tom:DayTime .
+tom:Radiation     tom:hasDayPart tom:DayTime .
+tom:CO2           tom:hasDayPart tom:DayTime .
+tom:NightTemp     tom:hasDayPart tom:NightTime .
+tom:NightHumidity tom:hasDayPart tom:NightTime .
+tom:HumidHours    tom:hasDayPart tom:NightTime .

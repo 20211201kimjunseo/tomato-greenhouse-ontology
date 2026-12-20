@@ -1,0 +1,5 @@
+# CQ07. 수확 로트는 어느 화방에서 땄고 어디로 보내기 알맞은가?
+SELECT ?zone ?truss ?day ?ripeness ?market WHERE {
+  ?l a tom:HarvestLot ; tom:isPickedFrom ?t ; tom:hasHarvestDay ?day ; tom:hasRipeness ?g .
+  ?t tom:hasNumber ?truss ; tom:isInZone ?z . ?z rdfs:label ?zone . ?g rdfs:label ?ripeness ; tom:isShippedTo ?m . ?m rdfs:label ?market .
+} ORDER BY DESC(?day) ?zone

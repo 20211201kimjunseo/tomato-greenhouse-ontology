@@ -1,0 +1,88 @@
+# R05. 구역 환경 판단 (센서가 켜진 구역만)
+
+# 낮 기온이 목표를 벗어남
+INSERT { ?f a ?type ; tom:concernsZone ?z ; tom:hasDayPart tom:DayTime ; tom:hasReason ?why ; tom:hasBasis tom:S_nongsaro, tom:S_design }
+WHERE {
+  tom:Tolerance tom:hasLimitValue ?tol .
+  ?z a tom:Compartment ; tom:hasTargetMin ?lo ; tom:hasTargetMax ?hi .
+  ?o sosa:hasFeatureOfInterest ?z ; sosa:observedProperty tom:DayTemp ; sosa:hasSimpleResult ?v .
+  FILTER(?v > ?hi + ?tol || ?v < ?lo - ?tol)
+  BIND(IF(?v > ?hi, tom:TemperatureHigh, tom:TemperatureLow) AS ?type)
+  BIND(IF(?lo = ?hi, STR(?lo), CONCAT(STR(?lo), "~", STR(?hi))) AS ?goal)
+  BIND(CONCAT("낮 ", STR(?v), "℃, 목표 ", ?goal, "℃") AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?type), "#"))) AS ?f)
+} ;
+
+# 밤 기온이 밤 적온을 벗어남
+INSERT { ?f a ?type ; tom:concernsZone ?z ; tom:hasDayPart tom:NightTime ; tom:hasReason ?why ; tom:hasBasis ?src }
+WHERE {
+  tom:Tolerance tom:hasLimitValue ?tol . tom:R_night tom:hasMinValue ?lo ; tom:hasMaxValue ?hi ; tom:hasBasis ?src .
+  ?o sosa:hasFeatureOfInterest ?z ; sosa:observedProperty tom:NightTemp ; sosa:hasSimpleResult ?v .
+  FILTER(?v > ?hi + ?tol || ?v < ?lo - ?tol)
+  BIND(IF(?v > ?hi, tom:NightTemperatureHigh, tom:NightTemperatureLow) AS ?type)
+  BIND(CONCAT("밤 ", STR(?v), "℃, 밤 적온 ", STR(?lo), "~", STR(?hi), "℃") AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?type), "#"))) AS ?f)
+} ;
+
+# CO₂ 부족 (빛이 약하면 판단하지 않음)
+INSERT { ?f a tom:CO2Low ; tom:concernsZone ?z ; tom:hasDayPart tom:DayTime ; tom:hasReason ?why ; tom:hasBasis ?src }
+WHERE {
+  tom:SunnyRadiation tom:hasLimitValue ?sunny . tom:CloudyRadiation tom:hasLimitValue ?cloudy .
+  ?rad sosa:observedProperty tom:Radiation ; sosa:hasFeatureOfInterest ?z ; sosa:hasSimpleResult ?sun . FILTER(?sun >= ?cloudy)
+  BIND(IF(?sun >= ?sunny, tom:R_co2_sunny, tom:R_co2_cloudy) AS ?range)
+  ?range tom:hasMinValue ?lo ; tom:hasBasis ?src ; rdfs:label ?name .
+  ?o sosa:hasFeatureOfInterest ?z ; sosa:observedProperty tom:CO2 ; sosa:hasSimpleResult ?v . FILTER(?v < ?lo)
+  BIND(CONCAT(STR(?name), " 기준 ", STR(?lo), "ppm 이상, 지금 ", STR(?v), "ppm") AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_CO2Low")) AS ?f)
+} ;
+
+# 양액: 급액 EC, 배액 EC·pH·배액률
+INSERT { ?f a ?type ; tom:concernsZone ?z ; tom:hasReason ?why ; tom:hasBasis ?src }
+WHERE {
+  ?range a tom:Range ; tom:raisesFinding ?type ; tom:constrainsProperty ?prop ; tom:hasMinValue ?lo ; tom:hasMaxValue ?hi ; tom:hasBasis ?src ; rdfs:label ?name .
+  ?o sosa:observedProperty ?prop ; sosa:hasFeatureOfInterest ?z ; sosa:hasSimpleResult ?v .
+  FILTER(?v < ?lo || ?v > ?hi)
+  BIND(CONCAT(STR(?name), " ", STR(?lo), "~", STR(?hi), ", 지금 ", STR(?v)) AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?type), "#"))) AS ?f)
+} ;
+
+# 고온·저온 장해
+INSERT { ?f a ?type ; tom:concernsZone ?z ; tom:hasDayPart ?part ; tom:hasReason ?why ; tom:hasBasis ?src }
+WHERE {
+  ?c a tom:StressCondition ; tom:checksProperty ?prop ; tom:usesLimit ?limit ; tom:hasComparison ?side ; tom:raisesFinding ?type .
+  ?limit tom:hasLimitValue ?x ; tom:hasBasis ?src ; rdfs:label ?name .
+  ?prop rdfs:label ?pname ; tom:hasDayPart ?part .
+  ?o sosa:observedProperty ?prop ; sosa:hasFeatureOfInterest ?z ; sosa:hasSimpleResult ?v .
+  FILTER((?side = tom:AtOrAbove && ?v >= ?x) || (?side = tom:AtOrBelow && ?v <= ?x))
+  BIND(CONCAT(STR(?pname), " ", STR(?v), " (", STR(?name), " ", STR(?x), "℃)") AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?type), "#"))) AS ?f)
+} ;
+
+# 곰팡이병·역병: 밤 습도, 밤 기온, 지속 시간
+INSERT { ?f a ?type ; tom:concernsZone ?z ; tom:hasDayPart tom:NightTime ; tom:hasReason ?why ; tom:hasBasis ?s1, ?s2, ?s3 ; tom:hasOnsetNote "증상이 나타나는 때는 확인한 자료가 없음" }
+WHERE {
+  ?d a tom:DiseaseCondition ; tom:raisesFinding ?type ; tom:usesHumidityLimit ?rhL ; tom:usesMinTempLimit ?loL ; tom:usesMaxTempLimit ?hiL ; tom:usesDurationLimit ?hourL .
+  ?rhL tom:hasLimitValue ?rh ; tom:hasBasis ?s1 . ?loL tom:hasLimitValue ?lo ; tom:hasBasis ?s2 . ?hiL tom:hasLimitValue ?hi . ?hourL tom:hasLimitValue ?need ; tom:hasBasis ?s3 .
+  ?o1 sosa:observedProperty tom:NightHumidity ; sosa:hasFeatureOfInterest ?z ; sosa:hasSimpleResult ?h .
+  ?o2 sosa:observedProperty tom:NightTemp ; sosa:hasFeatureOfInterest ?z ; sosa:hasSimpleResult ?t .
+  ?o3 sosa:observedProperty tom:HumidHours ; sosa:hasFeatureOfInterest ?z ; sosa:hasSimpleResult ?hours .
+  FILTER(?h >= ?rh && ?t >= ?lo && ?t <= ?hi && ?hours >= ?need)
+  BIND(CONCAT("밤 습도 ", STR(?h), "%, ", STR(?t), "℃가 ", STR(?hours), "시간") AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_", STRAFTER(STR(?type), "#"))) AS ?f)
+} ;
+
+# 담배가루이가 빨리 느는 기온
+INSERT { ?f a tom:WhiteflyWeather ; tom:concernsZone ?z ; tom:hasReason ?why ; tom:hasBasis ?src }
+WHERE {
+  tom:WhiteflyTemp tom:hasLimitValue ?x ; tom:hasBasis ?src .
+  ?o sosa:hasFeatureOfInterest ?z ; sosa:observedProperty tom:DayTemp ; sosa:hasSimpleResult ?v . FILTER(?v >= ?x)
+  BIND(CONCAT("낮 ", STR(?v), "℃: 끈끈이 트랩 확인") AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_WhiteflyWeather")) AS ?f)
+} ;
+
+# 센서 응답 없음
+INSERT { ?f a tom:SensorFault ; tom:concernsZone ?z ; tom:hasReason "값이 들어오지 않음. 정상으로 보지 않는다" ; tom:hasBasis tom:S_design }
+WHERE {
+  ?s tom:monitors ?z ; tom:isOnline false . ?z a tom:Compartment .
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_SensorFault")) AS ?f)
+}

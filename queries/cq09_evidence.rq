@@ -1,0 +1,6 @@
+# CQ09. 모든 기준값의 근거는 무엇인가?
+SELECT ?item ?value ?min ?max ?source ?level WHERE {
+  ?x a ?kind ; rdfs:label ?item ; tom:hasBasis ?b . VALUES ?kind { tom:Range tom:Limit }
+  ?b rdfs:label ?source ; tom:hasCheckLevel ?lv . ?lv rdfs:label ?level .
+  OPTIONAL { ?x tom:hasLimitValue ?value } OPTIONAL { ?x tom:hasMinValue ?min ; tom:hasMaxValue ?max }
+} ORDER BY ?item ?source

@@ -1,0 +1,12 @@
+# R04. 구역의 낮 목표 기온: 달려 있는 화방들의 적온이 겹치는 구간. 겹치지 않으면 개화 화방 우선
+INSERT { ?z tom:hasTargetMin ?tmin ; tom:hasTargetMax ?tmax ; tom:hasTargetReason ?why ; tom:hasTargetBasis tom:S_nongsaro, tom:S_design }
+WHERE {
+  { SELECT ?z (MAX(?lo) AS ?maxlo) (MIN(?hi) AS ?minhi) WHERE {
+      ?t a tom:Truss ; tom:isInZone ?z ; tom:isAtStage ?s .
+      ?range a tom:Range ; tom:appliesToStage ?s ; tom:hasMinValue ?lo ; tom:hasMaxValue ?hi .
+    } GROUP BY ?z }
+  tom:R_flowering tom:hasMinValue ?flo ; tom:hasMaxValue ?fhi .
+  BIND(IF(?maxlo <= ?minhi, ?maxlo, ?flo) AS ?tmin)
+  BIND(IF(?maxlo <= ?minhi, ?minhi, ?fhi) AS ?tmax)
+  BIND(IF(?maxlo <= ?minhi, "달린 화방들의 적온이 겹치는 구간", "적온이 겹치지 않아 개화 화방을 먼저 지킴") AS ?why)
+}

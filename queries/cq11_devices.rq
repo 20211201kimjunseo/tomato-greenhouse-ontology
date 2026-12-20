@@ -1,0 +1,8 @@
+# CQ11. 지금 어떤 장치가 언제 움직이고, 무엇 때문인가?
+SELECT ?zone ?device ?when ?because WHERE {
+  ?act a sosa:Actuation ; sosa:madeByActuator ?d ; tom:hasDayPart ?p ; tom:isOrderedBy ?r .
+  ?d a ?kind ; tom:isInstalledIn ?z . ?kind rdfs:subClassOf tom:Device ; rdfs:label ?device .
+  ?z rdfs:label ?zone . ?p rdfs:label ?when .
+  ?r tom:isBasedOn ?f . ?f a ?c . ?c rdfs:label ?because .
+  OPTIONAL { ?f tom:hasDayPart ?fp } FILTER(!BOUND(?fp) || ?fp = ?p)
+} GROUP BY ?zone ?device ?when ?because ORDER BY ?zone ?device ?when ?because

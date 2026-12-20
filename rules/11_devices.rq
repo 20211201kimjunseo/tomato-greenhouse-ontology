@@ -1,0 +1,40 @@
+# R11. 장치 설정값과 명령
+DELETE { ?x ?p ?o } WHERE { VALUES ?c { sosa:Actuation tom:Setpoint } ?x a ?c ; ?p ?o . } ;
+
+# 온도 설정값: 낮은 구역의 목표 기온, 밤은 밤 적온에서 허용 오차만큼 벗어나는 값
+INSERT { ?s a tom:Setpoint ; tom:isSetpointOf ?d ; tom:constrainsProperty ?prop ; tom:hasSetValue ?v }
+WHERE {
+  tom:Tolerance tom:hasLimitValue ?tol . tom:R_night tom:hasMinValue ?nlo ; tom:hasMaxValue ?nhi .
+  ?d a ?kind ; tom:isInstalledIn ?z . VALUES ?kind { tom:RoofVent tom:Heater }
+  VALUES ?prop { tom:DayTemp tom:NightTemp }
+  ?z tom:hasTargetMin ?dlo ; tom:hasTargetMax ?dhi .
+  BIND(IF(?kind = tom:RoofVent, IF(?prop = tom:DayTemp, ?dhi, ?nhi) + ?tol, IF(?prop = tom:DayTemp, ?dlo, ?nlo) - ?tol) AS ?v)
+  BIND(IRI(CONCAT(STR(?d), "_set_", STRAFTER(STR(?prop), "#"))) AS ?s)
+} ;
+INSERT { ?s a tom:Setpoint ; tom:isSetpointOf ?d ; tom:constrainsProperty tom:DayTemp ; tom:hasSetValue ?v }
+WHERE {
+  tom:HeatLimit tom:hasLimitValue ?v . ?d a tom:ShadeScreen .
+  BIND(IRI(CONCAT(STR(?d), "_set_DayTemp")) AS ?s)
+} ;
+# CO₂ 설정값: 빛이 있을 때만, 빛의 세기에 맞는 적정 범위의 아래쪽
+INSERT { ?s a tom:Setpoint ; tom:isSetpointOf ?d ; tom:constrainsProperty tom:CO2 ; tom:hasSetValue ?v }
+WHERE {
+  tom:SunnyRadiation tom:hasLimitValue ?sunny . tom:CloudyRadiation tom:hasLimitValue ?cloudy .
+  ?d a tom:CO2Supplier ; tom:isInstalledIn ?z .
+  ?o sosa:observedProperty tom:Radiation ; sosa:hasFeatureOfInterest ?z ; sosa:hasSimpleResult ?sun . FILTER(?sun >= ?cloudy)
+  BIND(IF(?sun >= ?sunny, tom:R_co2_sunny, tom:R_co2_cloudy) AS ?range)
+  ?range tom:hasMinValue ?v .
+  BIND(IRI(CONCAT(STR(?d), "_set_CO2")) AS ?s)
+} ;
+
+# 명령: 보류되지 않은 권고를, 그 작업을 하는 자동 운전 장치에 시간대별로 내린다.
+# 센서가 꺼지면 권고 자체가 나오지 않으므로 장치도 움직이지 않는다
+INSERT { ?act a sosa:Actuation ; sosa:madeByActuator ?d ; tom:hasDayPart ?part ; tom:isOrderedBy ?r }
+WHERE {
+  ?kind tom:performsAction ?action . ?d a ?kind ; tom:isInstalledIn ?z ; tom:hasMode tom:AutoMode .
+  ?r a tom:Recommendation ; tom:isForZone ?z ; tom:suggestsAction ?action .
+  FILTER NOT EXISTS { ?r tom:isSuppressed true }
+  ?part a tom:DayPart .
+  FILTER(EXISTS { ?r tom:hasDayPart ?part } || NOT EXISTS { ?r tom:hasDayPart ?any })
+  BIND(IRI(CONCAT(STR(?d), "_act_", STRAFTER(STR(?part), "#"))) AS ?act)
+}

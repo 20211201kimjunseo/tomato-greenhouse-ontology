@@ -1,0 +1,4 @@
+# CQ04. 화방별 예상 수확일은? (날짜 번호, 0 = 2026-08-01)
+SELECT ?zone ?truss ?from ?to WHERE {
+  ?t a tom:Truss ; tom:isInZone ?z ; tom:hasNumber ?truss ; tom:hasExpectedStartDay ?from ; tom:hasExpectedEndDay ?to . ?z rdfs:label ?zone .
+} ORDER BY ?from ?zone ?truss

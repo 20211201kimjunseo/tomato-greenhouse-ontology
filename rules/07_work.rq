@@ -1,0 +1,28 @@
+# R07. 때가 된 작업
+INSERT { ?f a tom:HarvestDue ; tom:concernsZone ?z ; tom:concernsTruss ?t ; tom:hasReason "익는 데 필요한 일수를 채움 (색을 보고 확정)" ; tom:hasBasis tom:S_naqs }
+WHERE {
+  ?t a tom:Truss ; tom:isInZone ?z ; tom:isAtStage tom:Harvestable ; tom:hasNumber ?num .
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_HarvestDue_", STR(?num))) AS ?f)
+} ;
+INSERT { ?f a tom:ThinningDue ; tom:concernsZone ?z ; tom:concernsTruss ?t ; tom:hasReason ?why ; tom:hasBasis ?src }
+WHERE {
+  tom:MaxFruit tom:hasLimitValue ?max ; tom:hasBasis ?src .
+  ?t a tom:Truss ; tom:isInZone ?z ; tom:hasFruitCount ?n ; tom:hasNumber ?num . FILTER(?n > ?max)
+  FILTER NOT EXISTS { ?t tom:hasHarvestDay ?h }
+  BIND(CONCAT("열매 ", STR(?n), "개: ", STR(?max), "개까지 남김") AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_ThinningDue_", STR(?num))) AS ?f)
+} ;
+INSERT { ?f a tom:LeafRemovalDue ; tom:concernsZone ?z ; tom:concernsTruss ?t ; tom:hasReason "수확이 끝난 화방 아래의 잎을 제거" ; tom:hasBasis tom:S_nongsaro }
+WHERE {
+  ?t a tom:Truss ; tom:isInZone ?z ; tom:hasHarvestDay ?h ; tom:hasLeavesRemoved false ; tom:hasNumber ?num .
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_LeafRemovalDue_", STR(?num))) AS ?f)
+} ;
+INSERT { ?f a tom:ToppingDue ; tom:concernsZone ?z ; tom:hasReason ?why ; tom:hasBasis ?src }
+WHERE {
+  tom:Today tom:hasDay ?today . tom:ToppingBefore tom:hasLimitValue ?before ; tom:hasBasis ?src .
+  ?c a tom:CropCycle ; tom:isGrownIn ?z ; tom:hasEndDay ?end . FILTER(?today >= ?end - ?before)
+  FILTER NOT EXISTS { ?c tom:isTopped true }
+  BIND(IF(?today < ?end, CONCAT("수확 종료 예정 ", STR(?end - ?today), "일 전"), "수확 종료 예정일이 지남") AS ?when)
+  BIND(CONCAT(?when, ": 마지막 화방 위 잎 2장을 남기고 적심") AS ?why)
+  BIND(IRI(CONCAT(STR(tom:), "f_", STRAFTER(STR(?z), "#"), "_ToppingDue")) AS ?f)
+}

@@ -1,0 +1,7 @@
+# CQ10. 문헌 근거 없이 정한 것(전문가 확인이 필요한 것)은 무엇이고, 왜 그렇게 정했는가?
+SELECT ?item ?value ?why WHERE {
+  ?x tom:hasBasis tom:S_design ; rdfs:label ?item . ?x a ?kind .
+  VALUES ?kind { tom:Range tom:Limit tom:Period tom:CauseRule tom:Symptom tom:RipenessGrade }
+  OPTIONAL { ?x tom:hasLimitValue ?value }
+  OPTIONAL { ?x tom:hasRationale ?why }
+} ORDER BY ?item

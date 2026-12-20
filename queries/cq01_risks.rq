@@ -1,0 +1,5 @@
+# CQ01. 지금 위험한 구역과 화방은 어디이고 왜인가?
+SELECT ?zone ?truss ?risk ?reason ?later WHERE {
+  ?f a ?c ; tom:concernsZone ?z ; tom:hasReason ?reason . ?c rdfs:subClassOf+ tom:Risk ; rdfs:label ?risk ; tom:hasPriority ?p .
+  ?z rdfs:label ?zone . OPTIONAL { ?f tom:concernsTruss ?t . ?t tom:hasNumber ?truss } OPTIONAL { ?f tom:hasOnsetNote ?later }
+} ORDER BY ?zone ?p ?truss

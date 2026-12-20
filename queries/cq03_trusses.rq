@@ -1,0 +1,6 @@
+# CQ03. 화방마다 지금 어느 단계이고 열매는 몇 개인가?
+SELECT ?zone ?truss ?stage ?daysAfter ?fruit WHERE {
+  ?t a tom:Truss ; tom:isInZone ?z ; tom:hasNumber ?truss ; tom:isAtStage ?s ; tom:hasDaysAfterFlowering ?daysAfter .
+  ?z rdfs:label ?zone . ?s rdfs:label ?stage . OPTIONAL { ?t tom:hasFruitCount ?fruit }
+  FILTER(?s != tom:Harvested)
+} ORDER BY ?zone ?truss

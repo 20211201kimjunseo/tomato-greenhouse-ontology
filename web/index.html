@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>토마토 온실 관리</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <div class="brand">토마토 온실<small>1번 온실 · 예시 농장</small></div>
+  <nav>
+    <button data-tab="home" class="on"><svg viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v8H3z M8 17v-5h4v5"/></svg>종합 화면</button>
+    <button data-tab="control"><svg viewBox="0 0 20 20"><path d="M4 3v14M10 3v14M16 3v14M2 7h4M8 12h4M14 6h4"/></svg>장치 제어</button>
+    <button data-tab="crop"><svg viewBox="0 0 20 20"><path d="M10 18V6M10 10c-4 0-6-2-6-5 4 0 6 2 6 5zM10 8c0-3 2-5 6-5 0 3-2 5-6 5z"/></svg>화방 생육</button>
+    <button data-tab="record"><svg viewBox="0 0 20 20"><path d="M3 3v14h14M5 13l4-5 3 3 5-7"/></svg>환경 기록</button>
+    <button data-tab="chat"><svg viewBox="0 0 20 20"><path d="M3 4h14v10H9l-4 3v-3H3z"/></svg>물어보기</button>
+    <hr>
+    <button data-tab="scen"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>시나리오</button>
+    <button data-tab="basis"><svg viewBox="0 0 20 20"><path d="M4 3h9l3 3v11H4zM7 9h6M7 12h6"/></svg>근거</button>
+    <button data-tab="proof"><svg viewBox="0 0 20 20"><path d="M4 10l4 4 8-9"/></svg>검증</button>
+  </nav>
+  <button id="reset">처음 상태로</button>
+</aside>
+
+<div id="page">
+  <header>
+    <div id="zones"></div>
+    <div id="status"></div>
+  </header>
+  <div id="banner" hidden></div>
+
+  <main id="home">
+    <div class="top">
+      <section class="card" id="house"></section>
+      <div class="side">
+        <section class="card"><h2>알림 <span id="alarmCount"></span></h2><div id="findings" class="scroll"></div></section>
+        <section class="card"><h2>할 일</h2><div id="actions" class="scroll"></div></section>
+      </div>
+    </div>
+    <section class="card"><h2>지금 값 <small>초록 띠가 알맞은 범위</small></h2><div id="gauges"></div></section>
+    <div class="half">
+      <section class="card"><h2>최근 30일 기온</h2><div id="miniTrend"></div></section>
+      <section class="card"><h2>화방 일정 <small>개화부터 수확까지</small></h2><div id="gantt"></div></section>
+    </div>
+  </main>
+
+  <main id="control" hidden>
+    <section class="card"><h2>장치</h2><div id="devices"></div></section>
+    <div class="half">
+      <section class="card"><h2>목표 기온</h2><div id="target"></div></section>
+      <section class="card"><h2>센서 값 넣기 <small>실제 센서 대신 값을 바꿔 봅니다</small></h2>
+        <form id="sensors"></form>
+        <div class="row"><button data-days="1" class="plain">하루 지남</button><button data-days="7" class="plain">7일 지남</button></div>
+      </section>
+    </div>
+  </main>
+
+  <main id="crop" hidden>
+    <div class="half">
+      <section class="card"><h2>화방 <small>위쪽이 새로 핀 꽃</small></h2><div id="trussNote" class="sub"></div><div id="trusses"></div>
+        <button id="flower" class="plain">새 화방이 피었다</button></section>
+      <section class="card" id="detail"></section>
+    </div>
+  </main>
+
+  <main id="record" hidden><div id="trends"></div></main>
+
+  <main id="chat" hidden>
+    <section class="card chatbox">
+      <div id="answer"></div>
+      <form id="askForm"><input id="q" autocomplete="off" placeholder="예) 10화방에 열매가 왜 이렇게 적어?"><button>묻기</button></form>
+    </section>
+  </main>
+
+  <main id="scen" hidden>
+    <p class="lead">누르면 처음 상태에서 입력을 넣고, 기대한 결과가 나오는지 바로 확인합니다.</p>
+    <div id="scenResult"></div><div id="scenList"></div>
+  </main>
+
+  <main id="basis" hidden><section class="card"><div id="evidence"></div></section></main>
+
+  <main id="proof" hidden>
+    <section class="card"><div id="compare"></div></section>
+    <section class="card"><div id="verify"></div></section>
+    <section class="card"><h2>추론기가 알아낸 것 <small>적지 않았는데 OWL 추론으로 나온 사실</small></h2>
+      <button id="reason" class="plain">지금 상태로 추론하기</button><div id="reasonOut"></div></section>
+    <section class="card"><h2>역량질문 <small>온톨로지가 답해야 하는 질문과 SPARQL 결과</small></h2><div id="cq"></div></section>
+  </main>
+</div>
+<div id="tip" hidden></div>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# CQ06. 발견한 장해의 원인 후보 중 기록으로 확인되는 것은?
+SELECT ?zone ?truss ?symptom ?cause ?period ?status ?days WHERE {
+  ?k a tom:CauseCheck ; tom:answersReport ?rep ; tom:appliesRule ?c ; tom:hasStatus ?st . ?st rdfs:label ?status .
+  ?rep tom:reportsSymptom ?s ; tom:isReportedOn ?t . ?t tom:hasNumber ?truss ; tom:isInZone ?z . ?z rdfs:label ?zone .
+  ?s rdfs:label ?symptom . ?c rdfs:label ?cause ; tom:occursDuring ?p . ?p rdfs:label ?period .
+  OPTIONAL { ?k tom:hasMatchedDays ?days }
+} ORDER BY ?zone ?truss ?status
